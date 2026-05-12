@@ -1,0 +1,52 @@
+import { Injectable } from '@nestjs/common';
+import { DataSource, IsNull, Repository } from 'typeorm';
+import { TeamMembership } from '../entities/team-membership.entity';
+import { TeamMembershipRepository } from './team-membership.repository';
+
+@Injectable()
+export class TypeOrmTeamMembershipRepository
+  implements TeamMembershipRepository
+{
+  private readonly repository: Repository<TeamMembership>;
+
+  constructor(private readonly dataSource: DataSource) {
+    this.repository = this.dataSource.getRepository(TeamMembership);
+  }
+
+  async create(membership: TeamMembership): Promise<TeamMembership> {
+    return this.repository.save(membership);
+  }
+
+  async save(membership: TeamMembership): Promise<TeamMembership> {
+    return this.repository.save(membership);
+  }
+
+  async findByPlayerId(playerId: string): Promise<TeamMembership | null> {
+    return this.repository.findOne({
+      where: { player: { id: playerId } },
+      relations: ['team', 'player'],
+    });
+  }
+
+  async findActiveByPlayerId(playerId: string): Promise<TeamMembership | null> {
+    return this.repository.findOne({
+      where: { player: { id: playerId }, leftAt: IsNull() },
+      relations: [
+        'team',
+        'team.owner',
+        'team.coach',
+        'team.coach.user',
+        'player',
+        'player.user',
+      ],
+    });
+  }
+
+  async findAllByTeamId(teamId: string): Promise<TeamMembership[]> {
+    return this.repository.find({
+      where: { team: { id: teamId }, leftAt: IsNull() },
+      relations: ['team', 'player', 'player.user'],
+      order: { joinedAt: 'DESC' },
+    });
+  }
+}

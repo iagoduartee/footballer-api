@@ -1,0 +1,46 @@
+---
+alwaysApply: true
+---
+# Footballer+ Architecture
+
+## Structure
+
+src/modules/<domain>/
+  use-cases/
+  dto/
+  repositories/
+  entities/
+  <domain>.service.ts
+  <domain>.controller.ts
+
+---
+
+## Use Case Pattern
+
+- File name: <action>-<entity>.usecase.ts
+- Must expose: execute()
+- One responsibility per use-case
+
+Examples:
+
+- create-team.usecase.ts
+- invite-player.usecase.ts
+- finish-match.usecase.ts
+
+---
+
+## Rules
+
+- Business logic ONLY in use-cases
+- Services are thin (only call use-cases)
+- Controllers only handle HTTP
+- Entities have NO business logic
+
+---
+
+## Anti-patterns
+
+- Business logic in service ❌
+- Business logic in controller ❌
+- Business logic in entity ❌
+- Large functions ❌

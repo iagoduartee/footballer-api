@@ -1,0 +1,9 @@
+import { TeamMembership } from '../entities/team-membership.entity';
+
+export abstract class TeamMembershipRepository {
+  abstract create(membership: TeamMembership): Promise<TeamMembership>;
+  abstract save(membership: TeamMembership): Promise<TeamMembership>;
+  abstract findByPlayerId(playerId: string): Promise<TeamMembership | null>;
+  abstract findActiveByPlayerId(playerId: string): Promise<TeamMembership | null>;
+  abstract findAllByTeamId(teamId: string): Promise<TeamMembership[]>;
+}
