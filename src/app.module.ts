@@ -9,6 +9,9 @@ import { UserModule } from './modules/user/user.module';
 import { TeamModule } from './modules/team/team.module';
 import { TeamInvitationModule } from './modules/team-invitation/team-invitation.module';
 import { TeamMembershipModule } from './modules/team-membership/team-membership.module';
+import { CompetitionOrganizerModule } from './modules/competition-organizer/competition-organizer.module';
+import { TournamentModule } from './modules/tournament/tournament.module';
+import { MatchModule } from './modules/match/match.module';
 
 @Module({
   imports: [
@@ -32,6 +35,9 @@ import { TeamMembershipModule } from './modules/team-membership/team-membership.
     TeamModule,
     TeamInvitationModule,
     TeamMembershipModule,
+    CompetitionOrganizerModule,
+    TournamentModule,
+    MatchModule,
   ],
   controllers: [AppController],
   providers: [AppService],
