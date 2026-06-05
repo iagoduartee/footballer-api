@@ -42,6 +42,20 @@ export class TypeOrmTeamMembershipRepository
     });
   }
 
+  async findActiveByPlayerIdAndCoachId(
+    playerId: string,
+    coachId: string,
+  ): Promise<TeamMembership | null> {
+    return this.repository.findOne({
+      where: {
+        player: { id: playerId },
+        leftAt: IsNull(),
+        team: { coach: { id: coachId } },
+      },
+      relations: ['team', 'player'],
+    });
+  }
+
   async findAllByTeamId(teamId: string): Promise<TeamMembership[]> {
     return this.repository.find({
       where: { team: { id: teamId }, leftAt: IsNull() },

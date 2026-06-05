@@ -33,6 +33,12 @@ export class Match {
   @Column({ name: 'location', type: 'text', nullable: true })
   location: string | null;
 
+  @Column({ name: 'team_a_score', type: 'integer', nullable: true })
+  teamAScore: number | null;
+
+  @Column({ name: 'team_b_score', type: 'integer', nullable: true })
+  teamBScore: number | null;
+
   @Column({
     name: 'status',
     type: 'enum',

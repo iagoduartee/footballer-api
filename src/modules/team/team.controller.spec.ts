@@ -1,4 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { JwtService } from '@nestjs/jwt';
 import { TeamController } from './team.controller';
 import { TeamService } from './team.service';
 
@@ -10,11 +11,15 @@ describe('TeamController', () => {
       controllers: [TeamController],
       providers: [
         {
+          provide: JwtService,
+          useValue: { verify: jest.fn() },
+        },
+        {
           provide: TeamService,
           useValue: {
-            createTeam: jest.fn(),
             getAllTeams: jest.fn(),
             getMyTeamByPlayerProfileId: jest.fn(),
+            getMyTeamByPlayerUserId: jest.fn(),
             getMembersByTeamId: jest.fn(),
             getTeamWithRoster: jest.fn(),
           },

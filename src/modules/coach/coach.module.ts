@@ -1,22 +1,32 @@
 import { forwardRef, Module } from '@nestjs/common';
+import { AuthModule } from '../auth/auth.module';
+import { MatchEvaluationModule } from '../match-evaluation/match-evaluation.module';
+import { MatchPlayerStatsModule } from '../match-player-stats/match-player-stats.module';
+import { PlayerEvaluationModule } from '../player-evaluation/player-evaluation.module';
+import { ProfilesInfraModule } from '../profiles-infra/profiles-infra.module';
 import { TeamInvitationModule } from '../team-invitation/team-invitation.module';
 import { TeamModule } from '../team/team.module';
 import { UserModule } from '../user/user.module';
 import { CoachService } from './coach.service';
 import { CoachController } from './coach.controller';
-import { CoachProfileRepository } from './repositories/coach-profile.repository';
-import { TypeOrmCoachProfileRepository } from './repositories/typeorm-coach-profile.repository';
 import { CreateCoachProfileUseCase } from './use-cases/create-coach-profile.usecase';
 import { CreateTeamInvitationAsCoachUseCase } from './use-cases/create-team-invitation-as-coach.usecase';
 import { FindCoachProfileByUserIdUseCase } from './use-cases/find-coach-profile-by-user-id.usecase';
 import { GetCoachHomeUseCase } from './use-cases/get-coach-home.usecase';
+import { GetMatchEvaluationDetailAsCoachUseCase } from './use-cases/get-match-evaluation-detail-as-coach.usecase';
 import { GetTeamInvitationsAsCoachUseCase } from './use-cases/get-team-invitations-as-coach.usecase';
+import { SubmitMatchEvaluationAsCoachUseCase } from './use-cases/submit-match-evaluation-as-coach.usecase';
 
 @Module({
   imports: [
+    AuthModule,
     UserModule,
     forwardRef(() => TeamModule),
     forwardRef(() => TeamInvitationModule),
+    forwardRef(() => MatchEvaluationModule),
+    forwardRef(() => MatchPlayerStatsModule),
+    PlayerEvaluationModule,
+    ProfilesInfraModule,
   ],
   providers: [
     CoachService,
@@ -24,13 +34,11 @@ import { GetTeamInvitationsAsCoachUseCase } from './use-cases/get-team-invitatio
     CreateTeamInvitationAsCoachUseCase,
     FindCoachProfileByUserIdUseCase,
     GetCoachHomeUseCase,
+    GetMatchEvaluationDetailAsCoachUseCase,
     GetTeamInvitationsAsCoachUseCase,
-    {
-      provide: CoachProfileRepository,
-      useClass: TypeOrmCoachProfileRepository,
-    },
+    SubmitMatchEvaluationAsCoachUseCase,
   ],
   controllers: [CoachController],
-  exports: [CoachProfileRepository],
+  exports: [ProfilesInfraModule],
 })
 export class CoachModule {}

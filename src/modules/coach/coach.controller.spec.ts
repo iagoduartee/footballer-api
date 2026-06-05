@@ -1,33 +1,50 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { JwtService } from '@nestjs/jwt';
 import { CoachController } from './coach.controller';
 import { CoachService } from './coach.service';
 
 describe('CoachController', () => {
   let controller: CoachController;
   let coachService: {
-    getCoachHome: jest.Mock;
-    getMyTeamByCoachProfileId: jest.Mock;
-    getTeamInvitationsAsCoach: jest.Mock;
+    getCoachHomeByUserId: jest.Mock;
+    getMatchEvaluationDetailByUserId: jest.Mock;
+    submitMatchEvaluationByUserId: jest.Mock;
+    createTeamAsCoachByUserId: jest.Mock;
+    getMyTeamByCoachUserId: jest.Mock;
+    getTeamInvitationsAsCoachByUserId: jest.Mock;
   };
 
-  const coachProfileIdHeader = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11';
+  const userId = 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11';
+  const coachProfileId = 'b0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11';
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [CoachController],
       providers: [
         {
+          provide: JwtService,
+          useValue: { verify: jest.fn() },
+        },
+        {
           provide: CoachService,
           useValue: {
             createCoachProfile: jest.fn(),
             createTeamInvitationAsCoach: jest.fn(),
+            createTeamInvitationAsCoachByUserId: jest.fn(),
             findCoachProfileByUserId: jest.fn(),
-            getCoachHome: jest.fn().mockResolvedValue({
-              coach: { id: coachProfileIdHeader },
+            getCoachHome: jest.fn(),
+            getCoachHomeByUserId: jest.fn().mockResolvedValue({
+              coach: { id: coachProfileId },
               team: null,
+              matchEvaluations: [],
             }),
+            getMatchEvaluationDetailByUserId: jest.fn(),
+            submitMatchEvaluationByUserId: jest.fn(),
+            createTeamAsCoachByUserId: jest.fn(),
             getMyTeamByCoachProfileId: jest.fn(),
+            getMyTeamByCoachUserId: jest.fn(),
             getTeamInvitationsAsCoach: jest.fn(),
+            getTeamInvitationsAsCoachByUserId: jest.fn(),
           },
         },
       ],
@@ -41,25 +58,66 @@ describe('CoachController', () => {
     expect(controller).toBeDefined();
   });
 
-  it('getCoachHome uses x-coach-profile-id and delegates to service', async () => {
-    await controller.getCoachHome(coachProfileIdHeader);
-    expect(coachService.getCoachHome).toHaveBeenCalledWith(coachProfileIdHeader);
+  it('getCoachHome uses authenticated user id and delegates to service', async () => {
+    await controller.getCoachHome(userId);
+    expect(coachService.getCoachHomeByUserId).toHaveBeenCalledWith(userId);
   });
 
-  it('getMyTeam uses x-coach-profile-id and delegates to service', async () => {
-    await controller.getMyTeam(coachProfileIdHeader);
-    expect(coachService.getMyTeamByCoachProfileId).toHaveBeenCalledWith(
-      coachProfileIdHeader,
+  it('getMatchEvaluationDetail uses authenticated user id and delegates to service', async () => {
+    const evaluationId = 'c0eebc99-9c0b-4ef8-bb6d-6bb9bd380a33';
+    await controller.getMatchEvaluationDetail(userId, evaluationId);
+    expect(coachService.getMatchEvaluationDetailByUserId).toHaveBeenCalledWith(
+      userId,
+      evaluationId,
     );
   });
 
-  it('getTeamInvitationsAsCoach uses x-coach-profile-id and delegates to service', async () => {
-    await controller.getTeamInvitationsAsCoach(
-      coachProfileIdHeader,
-      undefined,
+  it('submitMatchEvaluation uses authenticated user id and delegates to service', async () => {
+    const evaluationId = 'c0eebc99-9c0b-4ef8-bb6d-6bb9bd380a33';
+    const body = {
+      playerEvaluations: [
+        {
+          playerId: 'd0eebc99-9c0b-4ef8-bb6d-6bb9bd380a44',
+          tacticalScore: 4,
+          physicalScore: 5,
+          technicalScore: 3,
+          teamplayScore: 4,
+        },
+      ],
+    };
+    await controller.submitMatchEvaluation(userId, evaluationId, body);
+    expect(coachService.submitMatchEvaluationByUserId).toHaveBeenCalledWith(
+      userId,
+      evaluationId,
+      body,
     );
-    expect(coachService.getTeamInvitationsAsCoach).toHaveBeenCalledWith(
-      coachProfileIdHeader,
+  });
+
+  it('createTeamAsCoach uses authenticated user id and delegates to service', async () => {
+    const body = {
+      name: 'FC Porto',
+      city: 'Porto',
+      state: 'RJ',
+      about: 'Clube amador',
+    };
+    await controller.createTeamAsCoach(userId, body);
+    expect(coachService.createTeamAsCoachByUserId).toHaveBeenCalledWith(
+      userId,
+      body,
+    );
+  });
+
+  it('getMyTeam uses authenticated user id and delegates to service', async () => {
+    await controller.getMyTeam(userId);
+    expect(coachService.getMyTeamByCoachUserId).toHaveBeenCalledWith(userId);
+  });
+
+  it('getTeamInvitationsAsCoach uses authenticated user id and delegates to service', async () => {
+    await controller.getTeamInvitationsAsCoach(userId, undefined);
+    expect(
+      coachService.getTeamInvitationsAsCoachByUserId,
+    ).toHaveBeenCalledWith(
+      userId,
       undefined,
     );
   });

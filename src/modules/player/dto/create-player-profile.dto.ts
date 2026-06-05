@@ -4,15 +4,11 @@ import {
   IsInt,
   IsOptional,
   IsString,
-  IsUUID,
   Max,
   Min,
 } from 'class-validator';
 
 export class CreatePlayerProfileDto {
-  @IsUUID('4')
-  userId: string;
-
   @IsOptional()
   @IsString()
   position?: string;

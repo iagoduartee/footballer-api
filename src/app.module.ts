@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { AuthModule } from './modules/auth/auth.module';
 import { CoachModule } from './modules/coach/coach.module';
 import { PlayerModule } from './modules/player/player.module';
 import { UserModule } from './modules/user/user.module';
@@ -12,6 +13,13 @@ import { TeamMembershipModule } from './modules/team-membership/team-membership.
 import { CompetitionOrganizerModule } from './modules/competition-organizer/competition-organizer.module';
 import { TournamentModule } from './modules/tournament/tournament.module';
 import { MatchModule } from './modules/match/match.module';
+import { TeamRegistrationModule } from './modules/team-registration/team-registration.module';
+import { MatchEvaluationModule } from './modules/match-evaluation/match-evaluation.module';
+import { MatchPlayerStatsModule } from './modules/match-player-stats/match-player-stats.module';
+import { PlayerEvaluationModule } from './modules/player-evaluation/player-evaluation.module';
+import { PlayerAchievementModule } from './modules/player-achievement/player-achievement.module';
+import { PlayerStatsModule } from './modules/player-stats/player-stats.module';
+import { SearchModule } from './modules/search/search.module';
 
 @Module({
   imports: [
@@ -29,6 +37,7 @@ import { MatchModule } from './modules/match/match.module';
         synchronize: false,
       }),
     }),
+    AuthModule,
     UserModule,
     PlayerModule,
     CoachModule,
@@ -38,6 +47,13 @@ import { MatchModule } from './modules/match/match.module';
     CompetitionOrganizerModule,
     TournamentModule,
     MatchModule,
+    TeamRegistrationModule,
+    MatchEvaluationModule,
+    MatchPlayerStatsModule,
+    PlayerEvaluationModule,
+    PlayerAchievementModule,
+    PlayerStatsModule,
+    SearchModule,
   ],
   controllers: [AppController],
   providers: [AppService],

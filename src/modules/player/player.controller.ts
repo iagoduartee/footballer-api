@@ -2,17 +2,25 @@ import {
   Body,
   Controller,
   Get,
-  Headers,
   Param,
   ParseUUIDPipe,
   Post,
   Query,
+  UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
-import { requirePlayerProfileIdFromHeader } from '../../common/http/require-x-player-profile-id-header';
+import { NormalizeBracketQueryInterceptor } from '../../common/http/normalize-bracket-query.interceptor';
+import { CurrentUserId } from '../../common/auth/current-user-id.decorator';
+import { JwtAuthGuard } from '../../common/auth/jwt-auth.guard';
+import { OptionalCurrentUserId } from '../../common/auth/optional-current-user-id.decorator';
+import { OptionalJwtAuthGuard } from '../../common/auth/optional-jwt-auth.guard';
 import { CreatePlayerProfileDto } from './dto/create-player-profile.dto';
 import { PlayerHomeDto } from './dto/player-home.dto';
 import { PlayerMeProfileDto } from './dto/player-me-profile.dto';
+import { PlayerPublicProfileDto } from './dto/player-public-profile.dto';
 import { PlayerProfileDetailDto } from './dto/player-profile-detail.dto';
+import { DiscoverPlayerProfilesQueryDto } from './dto/discover-player-profiles-query.dto';
+import { DiscoverPlayersResponseDto } from './dto/discover-players-response.dto';
 import { PlayerProfileSearchResultDto } from './dto/player-profile-search-result.dto';
 import { SearchPlayerProfilesQueryDto } from './dto/search-player-profiles-query.dto';
 import { PlayerService } from './player.service';
@@ -22,31 +30,37 @@ export class PlayerController {
   constructor(private readonly playerService: PlayerService) {}
 
   @Post('profiles')
+  @UseGuards(JwtAuthGuard)
   async createPlayerProfile(
+    @CurrentUserId() userId: string,
     @Body() body: CreatePlayerProfileDto,
   ): Promise<PlayerProfileDetailDto> {
-    return this.playerService.createPlayerProfile(body);
+    return this.playerService.createPlayerProfile(userId, body);
   }
 
-
   @Get('me/home')
+  @UseGuards(JwtAuthGuard)
   async getPlayerHome(
-    @Headers('x-player-profile-id')
-    playerProfileIdHeader: string | string[] | undefined,
+    @CurrentUserId() userId: string,
   ): Promise<PlayerHomeDto> {
-    const playerProfileId =
-      requirePlayerProfileIdFromHeader(playerProfileIdHeader);
-    return this.playerService.getPlayerHome(playerProfileId);
+    return this.playerService.getPlayerHomeByUserId(userId);
   }
 
   @Get('me/profile')
+  @UseGuards(JwtAuthGuard)
   async getMyPlayerProfile(
-    @Headers('x-player-profile-id')
-    playerProfileIdHeader: string | string[] | undefined,
+    @CurrentUserId() userId: string,
   ): Promise<PlayerMeProfileDto> {
-    const playerProfileId =
-      requirePlayerProfileIdFromHeader(playerProfileIdHeader);
-    return this.playerService.getMyPlayerProfile(playerProfileId);
+    return this.playerService.getMyPlayerProfileByUserId(userId);
+  }
+
+  @Get('discover')
+  @UseGuards(JwtAuthGuard)
+  @UseInterceptors(NormalizeBracketQueryInterceptor)
+  async discoverPlayerProfiles(
+    @Query() query: DiscoverPlayerProfilesQueryDto,
+  ): Promise<DiscoverPlayersResponseDto> {
+    return this.playerService.discoverPlayerProfiles(query);
   }
 
   @Get('profiles/search')
@@ -61,5 +75,14 @@ export class PlayerController {
     @Param('userId', ParseUUIDPipe) userId: string,
   ): Promise<PlayerProfileDetailDto> {
     return this.playerService.findPlayerProfileByUserId(userId);
+  }
+
+  @Get('profiles/:playerId/public')
+  @UseGuards(OptionalJwtAuthGuard)
+  async getPublicPlayerProfile(
+    @Param('playerId', ParseUUIDPipe) playerId: string,
+    @OptionalCurrentUserId() userId?: string,
+  ): Promise<PlayerPublicProfileDto> {
+    return this.playerService.getPublicPlayerProfile(playerId, userId);
   }
 }

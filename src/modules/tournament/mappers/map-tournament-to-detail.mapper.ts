@@ -7,6 +7,14 @@ export function mapTournamentToDetailDto(
   const dto = new TournamentDetailDto();
   dto.id = tournament.id;
   dto.name = tournament.name;
+  dto.description = tournament.description;
+  dto.city = tournament.city;
+  dto.state = tournament.state;
+  dto.startDate = tournament.startDate.toISOString();
+  dto.endDate = tournament.endDate.toISOString();
   dto.organizerId = tournament.organizer.id;
+  dto.status = tournament.status;
+  dto.createdAt = tournament.createdAt.toISOString();
+  dto.updatedAt = tournament.updatedAt.toISOString();
   return dto;
 }

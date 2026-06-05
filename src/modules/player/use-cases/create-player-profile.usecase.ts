@@ -3,6 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { UserDefaultRole } from '../../user/enums/user-default-role.enum';
 import { UserRepository } from '../../user/repositories/user.repository';
 import { CreatePlayerProfileDto } from '../dto/create-player-profile.dto';
 import { PlayerProfileDetailDto } from '../dto/player-profile-detail.dto';
@@ -18,21 +19,27 @@ export class CreatePlayerProfileUseCase {
   ) {}
 
   async execute(
+    userId: string,
     input: CreatePlayerProfileDto,
   ): Promise<PlayerProfileDetailDto> {
-    const existingProfile = await this.playerProfileRepository.findByUserId(
-      input.userId,
-    );
+    const existingProfile =
+      await this.playerProfileRepository.findByUserId(userId);
 
     if (existingProfile) {
       throw new BadRequestException('User already has a player profile');
     }
 
-    const user = await this.userRepository.findById(input.userId);
+    let user = await this.userRepository.findById(userId);
 
     if (!user) {
       throw new NotFoundException('User not found');
     }
+
+    user =
+      (await this.userRepository.setDefaultRoleIfMissing(
+        user.id,
+        UserDefaultRole.PLAYER,
+      )) ?? user;
 
     const profile = new PlayerProfile();
     profile.user = user;

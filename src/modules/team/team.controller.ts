@@ -1,16 +1,13 @@
 import {
-  Body,
   Controller,
   Get,
-  Headers,
   Param,
   ParseUUIDPipe,
-  Post,
+  UseGuards,
 } from '@nestjs/common';
-import { requirePlayerProfileIdFromHeader } from '../../common/http/require-x-player-profile-id-header';
+import { CurrentUserId } from '../../common/auth/current-user-id.decorator';
+import { JwtAuthGuard } from '../../common/auth/jwt-auth.guard';
 import { TeamMembershipByTeamDetailDto } from '../team-membership/dto/team-membership-by-team-detail.dto';
-import { CreateTeamDto } from './dto/create-team.dto';
-import { TeamCreatedDto } from './dto/team-created.dto';
 import { TeamDetailDto } from './dto/team-detail.dto';
 import { TeamDetailWithPlayersDto } from './dto/team-detail-with-players.dto';
 import { TeamService } from './team.service';
@@ -20,13 +17,11 @@ export class TeamController {
   constructor(private readonly teamService: TeamService) {}
 
   @Get('me')
+  @UseGuards(JwtAuthGuard)
   async getMyTeam(
-    @Headers('x-player-profile-id')
-    playerProfileIdHeader: string | string[] | undefined,
+    @CurrentUserId() userId: string,
   ): Promise<TeamDetailWithPlayersDto> {
-    const playerProfileId =
-      requirePlayerProfileIdFromHeader(playerProfileIdHeader);
-    return this.teamService.getMyTeamByPlayerProfileId(playerProfileId);
+    return this.teamService.getMyTeamByPlayerUserId(userId);
   }
 
   @Get(':id/members')
@@ -41,11 +36,6 @@ export class TeamController {
     @Param('id', ParseUUIDPipe) teamId: string,
   ): Promise<TeamDetailWithPlayersDto> {
     return this.teamService.getTeamWithRoster(teamId);
-  }
-
-  @Post()
-  async createTeam(@Body() body: CreateTeamDto): Promise<TeamCreatedDto> {
-    return this.teamService.createTeam(body);
   }
 
   @Get()

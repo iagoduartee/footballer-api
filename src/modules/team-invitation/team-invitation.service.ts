@@ -30,6 +30,13 @@ export class TeamInvitationService {
     return this.getMyTeamInvitationsUseCase.execute(playerProfileId, status);
   }
 
+  async getMyInvitationsByUserId(
+    userId: string,
+    status?: TeamInvitationStatus,
+  ): Promise<TeamInvitationWithTeamPlayerDetailDto[]> {
+    return this.getMyTeamInvitationsUseCase.executeByUserId(userId, status);
+  }
+
   async acceptTeamInvitation(
     invitationId: string,
     playerProfileId: string,
@@ -40,6 +47,16 @@ export class TeamInvitationService {
     );
   }
 
+  async acceptTeamInvitationByUserId(
+    invitationId: string,
+    userId: string,
+  ): Promise<TeamInvitationDetailDto> {
+    return this.acceptTeamInvitationUseCase.executeByUserId(
+      invitationId,
+      userId,
+    );
+  }
+
   async declineTeamInvitation(
     invitationId: string,
     playerProfileId: string,
@@ -47,6 +64,16 @@ export class TeamInvitationService {
     return this.declineTeamInvitationUseCase.execute(
       invitationId,
       playerProfileId,
+    );
+  }
+
+  async declineTeamInvitationByUserId(
+    invitationId: string,
+    userId: string,
+  ): Promise<TeamInvitationDetailDto> {
+    return this.declineTeamInvitationUseCase.executeByUserId(
+      invitationId,
+      userId,
     );
   }
 }

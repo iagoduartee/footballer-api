@@ -4,8 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { CoachProfileRepository } from '../../coach/repositories/coach-profile.repository';
-import { UserRepository } from '../../user/repositories/user.repository';
-import { CreateTeamDto } from '../dto/create-team.dto';
+import { CreateTeamAsCoachDto } from '../dto/create-team-as-coach.dto';
 import { TeamCreatedDto } from '../dto/team-created.dto';
 import { Team } from '../entities/team.entity';
 import { mapTeamToCreatedDto } from '../mappers/map-team-to-created.mapper';
@@ -16,34 +15,34 @@ export class CreateTeamUseCase {
   constructor(
     private readonly teamRepository: TeamRepository,
     private readonly coachProfileRepository: CoachProfileRepository,
-    private readonly userRepository: UserRepository,
   ) {}
 
-  async execute(input: CreateTeamDto): Promise<TeamCreatedDto> {
-    const existingTeam = await this.teamRepository.findByCoachId(input.coachId);
-
-    if (existingTeam) {
-      throw new BadRequestException('Coach already has a team');
-    }
-
-    const coachProfile = await this.coachProfileRepository.findById(
-      input.coachId,
-    );
+  async executeForCoachUser(
+    coachUserId: string,
+    input: CreateTeamAsCoachDto,
+  ): Promise<TeamCreatedDto> {
+    const coachProfile =
+      await this.coachProfileRepository.findByUserId(coachUserId);
 
     if (!coachProfile) {
       throw new NotFoundException('Coach profile not found');
     }
 
-    const owner = await this.userRepository.findById(input.ownerUserId);
+    const existingTeam = await this.teamRepository.findByCoachId(
+      coachProfile.id,
+    );
 
-    if (!owner) {
-      throw new NotFoundException('User not found');
+    if (existingTeam) {
+      throw new BadRequestException('Coach already has a team');
     }
 
     const team = new Team();
     team.name = input.name;
+    team.city = input.city ?? null;
+    team.state = input.state ?? null;
+    team.about = input.about ?? null;
     team.coach = coachProfile;
-    team.owner = owner;
+    team.owner = coachProfile.user;
 
     const saved = await this.teamRepository.create(team);
 

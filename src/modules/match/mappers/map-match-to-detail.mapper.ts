@@ -9,6 +9,8 @@ export function mapMatchToDetailDto(match: Match): MatchDetailDto {
   dto.teamBId = match.teamB.id;
   dto.matchDate = match.matchDate ? match.matchDate.toISOString() : null;
   dto.location = match.location;
+  dto.teamAScore = match.teamAScore;
+  dto.teamBScore = match.teamBScore;
   dto.status = match.status;
   return dto;
 }

@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
+import { PasswordHasherService } from '../../../common/auth/password-hasher.service';
 import { CreateUserDto } from '../dto/create-user.dto';
 import { PublicUserDto } from '../dto/public-user.dto';
 import { User } from '../entities/user.entity';
@@ -7,7 +8,10 @@ import { UserRepository } from '../repositories/user.repository';
 
 @Injectable()
 export class CreateUserUseCase {
-  constructor(private readonly userRepository: UserRepository) {}
+  constructor(
+    private readonly userRepository: UserRepository,
+    private readonly passwordHasherService: PasswordHasherService,
+  ) {}
 
   async execute(input: CreateUserDto): Promise<PublicUserDto> {
     const existingUser = await this.userRepository.findByEmail(input.email);
@@ -26,9 +30,10 @@ export class CreateUserUseCase {
     const user = new User();
     user.name = input.name;
     user.email = input.email;
-    user.password = input.password;
+    user.password = await this.passwordHasherService.hash(input.password);
     user.username = input.username ?? null;
     user.birthdate = new Date(input.birthdate);
+    user.defaultRole = null;
 
     const saved = await this.userRepository.create(user);
 

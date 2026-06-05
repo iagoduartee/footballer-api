@@ -1,12 +1,67 @@
 import { Injectable } from '@nestjs/common';
+import { CreateTournamentMatchDto } from './dto/create-tournament-match.dto';
+import { FinalizeMatchAsOrganizerDto } from './dto/finalize-match-as-organizer.dto';
+import { MatchFinalizationContextDto } from './dto/match-finalization-context.dto';
 import { MatchDetailDto } from './dto/match-detail.dto';
+import { MatchPageDetailDto } from './dto/match-page-detail.dto';
+import { CreateTournamentMatchAsOrganizerUseCase } from './use-cases/create-tournament-match-as-organizer.usecase';
+import { FinalizeMatchAsOrganizerUseCase } from './use-cases/finalize-match-as-organizer.usecase';
 import { FindMatchByIdUseCase } from './use-cases/find-match-by-id.usecase';
+import { GetMatchFinalizationContextAsOrganizerUseCase } from './use-cases/get-match-finalization-context-as-organizer.usecase';
+import { GetMatchPageDetailUseCase } from './use-cases/get-match-page-detail.usecase';
 
 @Injectable()
 export class MatchService {
-  constructor(private readonly findMatchByIdUseCase: FindMatchByIdUseCase) {}
+  constructor(
+    private readonly findMatchByIdUseCase: FindMatchByIdUseCase,
+    private readonly createTournamentMatchAsOrganizerUseCase: CreateTournamentMatchAsOrganizerUseCase,
+    private readonly getMatchFinalizationContextAsOrganizerUseCase: GetMatchFinalizationContextAsOrganizerUseCase,
+    private readonly finalizeMatchAsOrganizerUseCase: FinalizeMatchAsOrganizerUseCase,
+    private readonly getMatchPageDetailUseCase: GetMatchPageDetailUseCase,
+  ) {}
+
+  async getPageDetail(
+    id: string,
+    userId?: string,
+  ): Promise<MatchPageDetailDto> {
+    return this.getMatchPageDetailUseCase.execute(id, userId);
+  }
 
   async findById(id: string): Promise<MatchDetailDto> {
     return this.findMatchByIdUseCase.execute(id);
+  }
+
+  async scheduleTournamentMatchAsOrganizer(
+    userId: string,
+    tournamentId: string,
+    input: CreateTournamentMatchDto,
+  ): Promise<MatchDetailDto> {
+    return this.createTournamentMatchAsOrganizerUseCase.executeByUserId(
+      userId,
+      tournamentId,
+      input,
+    );
+  }
+
+  async getFinalizationContextAsOrganizer(
+    userId: string,
+    matchId: string,
+  ): Promise<MatchFinalizationContextDto> {
+    return this.getMatchFinalizationContextAsOrganizerUseCase.executeByUserId(
+      userId,
+      matchId,
+    );
+  }
+
+  async finalizeAsOrganizer(
+    userId: string,
+    matchId: string,
+    input: FinalizeMatchAsOrganizerDto,
+  ): Promise<MatchDetailDto> {
+    return this.finalizeMatchAsOrganizerUseCase.executeByUserId(
+      userId,
+      matchId,
+      input,
+    );
   }
 }

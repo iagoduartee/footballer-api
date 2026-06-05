@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { PasswordHasherService } from '../../common/auth/password-hasher.service';
 import { UserController } from './user.controller';
 import { UserService } from './user.service';
 import { CreateUserUseCase } from './use-cases/create-user.usecase';
@@ -12,6 +13,7 @@ import { TypeOrmUserRepository } from './repositories/typeorm-user.repository';
     UserService,
     CreateUserUseCase,
     FindUserByIdUseCase,
+    PasswordHasherService,
     {
       provide: UserRepository,
       useClass: TypeOrmUserRepository,

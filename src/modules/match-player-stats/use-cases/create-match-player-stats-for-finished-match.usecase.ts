@@ -1,0 +1,140 @@
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { MatchStatus } from '../../match/enums/match-status.enum';
+import { MatchRepository } from '../../match/repositories/match.repository';
+import { PlayerProfile } from '../../player/entities/player-profile.entity';
+import { TeamMembership } from '../../team-membership/entities/team-membership.entity';
+import { TeamMembershipRepository } from '../../team-membership/repositories/team-membership.repository';
+import { Team } from '../../team/entities/team.entity';
+import { MatchPlayerStatValueInput } from '../dto/match-player-stat-value.input';
+import { MatchPlayerStat } from '../entities/match-player-stat.entity';
+import { MatchPlayerStatRepository } from '../repositories/match-player-stat.repository';
+import { CreatePlayerAchievementsForFinishedMatchUseCase } from '../../player-achievement/use-cases/create-player-achievements-for-finished-match.usecase';
+import { UpdatePlayerStatsFromFinishedMatchUseCase } from '../../player-stats/use-cases/update-player-stats-from-finished-match.usecase';
+import { computeSystemRating } from '../utils/compute-system-rating';
+
+@Injectable()
+export class CreateMatchPlayerStatsForFinishedMatchUseCase {
+  constructor(
+    private readonly matchPlayerStatRepository: MatchPlayerStatRepository,
+    private readonly matchRepository: MatchRepository,
+    private readonly teamMembershipRepository: TeamMembershipRepository,
+    private readonly createPlayerAchievementsForFinishedMatchUseCase: CreatePlayerAchievementsForFinishedMatchUseCase,
+    private readonly updatePlayerStatsFromFinishedMatchUseCase: UpdatePlayerStatsFromFinishedMatchUseCase,
+  ) {}
+
+  async execute(
+    matchId: string,
+    playerStatInputs: MatchPlayerStatValueInput[] = [],
+  ): Promise<MatchPlayerStat[]> {
+    const match = await this.matchRepository.findById(matchId);
+    if (!match) {
+      throw new NotFoundException('Match not found');
+    }
+    if (match.status !== MatchStatus.FINISHED) {
+      throw new BadRequestException(
+        'Match player stats can only be created for finished matches',
+      );
+    }
+    const [teamAMemberships, teamBMemberships, existingStats] = await Promise.all([
+      this.teamMembershipRepository.findAllByTeamId(match.teamA.id),
+      this.teamMembershipRepository.findAllByTeamId(match.teamB.id),
+      this.matchPlayerStatRepository.findByMatchId(matchId),
+    ]);
+    const allMemberships = [...teamAMemberships, ...teamBMemberships];
+    const membershipPlayerIds = new Set(
+      allMemberships.map((membership) => membership.player.id),
+    );
+    const inputsByPlayerId = new Map(
+      playerStatInputs.map((input) => [input.playerId, input]),
+    );
+    for (const input of playerStatInputs) {
+      if (!membershipPlayerIds.has(input.playerId)) {
+        throw new BadRequestException(
+          `Player ${input.playerId} does not belong to this match`,
+        );
+      }
+    }
+    const playerIdsWithStats = new Set(existingStats.map((stat) => stat.player.id));
+    const statsToCreate = allMemberships
+      .filter((membership) => !playerIdsWithStats.has(membership.player.id))
+      .map((membership) =>
+        this.createStatFromMembership(
+          match.id,
+          membership,
+          inputsByPlayerId.get(membership.player.id),
+        ),
+      );
+    const existingStatsToSave = existingStats.map((stat) => {
+      const input = inputsByPlayerId.get(stat.player.id);
+      if (!input) {
+        return stat;
+      }
+      this.applyInputToStat(stat, input);
+      return stat;
+    });
+    const createdStats =
+      statsToCreate.length > 0
+        ? await this.matchPlayerStatRepository.createMany(statsToCreate)
+        : [];
+    const savedExistingStats =
+      existingStatsToSave.length > 0
+        ? await this.matchPlayerStatRepository.saveMany(existingStatsToSave)
+        : [];
+    await this.createPlayerAchievementsForFinishedMatchUseCase.execute(matchId);
+    if (createdStats.length > 0) {
+      await this.updatePlayerStatsFromFinishedMatchUseCase.execute(createdStats);
+    }
+    return [...savedExistingStats, ...createdStats];
+  }
+
+  private createStatFromMembership(
+    matchId: string,
+    membership: TeamMembership,
+    input?: MatchPlayerStatValueInput,
+  ): MatchPlayerStat {
+    const stat = new MatchPlayerStat();
+    stat.match = { id: matchId } as MatchPlayerStat['match'];
+    stat.player = { id: membership.player.id } as PlayerProfile;
+    stat.team = { id: membership.team.id } as Team;
+    if (input) {
+      this.applyInputToStat(stat, input);
+    } else {
+      stat.didPlay = false;
+      stat.goals = 0;
+      stat.assists = 0;
+      stat.yellowCards = 0;
+      stat.redCards = 0;
+      stat.isMvp = false;
+      this.applySystemRating(stat);
+    }
+    return stat;
+  }
+
+  private applyInputToStat(
+    stat: MatchPlayerStat,
+    input: MatchPlayerStatValueInput,
+  ): void {
+    stat.didPlay = input.didPlay;
+    stat.goals = input.goals;
+    stat.assists = input.assists;
+    stat.yellowCards = input.yellowCards;
+    stat.redCards = input.redCards;
+    stat.isMvp = input.isMvp;
+    this.applySystemRating(stat);
+  }
+
+  private applySystemRating(stat: MatchPlayerStat): void {
+    stat.systemRating = computeSystemRating({
+      didPlay: stat.didPlay,
+      goals: stat.goals,
+      assists: stat.assists,
+      isMvp: stat.isMvp,
+      yellowCards: stat.yellowCards,
+      redCards: stat.redCards,
+    });
+  }
+}

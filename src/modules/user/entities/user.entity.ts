@@ -6,6 +6,8 @@ import {
 } from 'typeorm';
 import { CoachProfile } from '../../coach/entities/coach-profile.entity';
 import { PlayerProfile } from '../../player/entities/player-profile.entity';
+import { BrazilianState } from '../../tournament/enums/brazilian-state.enum';
+import { UserDefaultRole } from '../enums/user-default-role.enum';
 
 /** Persistence model for the `users` table. */
 @Entity({ name: 'users' })
@@ -35,6 +37,18 @@ export class User {
   @Column({ name: 'password', type: 'text' })
   password: string;
 
+  @Column({ name: 'default_role', type: 'text', nullable: true })
+  defaultRole: UserDefaultRole | null;
+
   @Column({ name: 'created_at', type: 'timestamp', nullable: true })
   createdAt: Date | null;
+
+  @Column({ name: 'city', type: 'text', nullable: true })
+  city: string | null;
+
+  @Column({ name: 'state', type: 'varchar', length: 2, nullable: true })
+  state: BrazilianState | null;
+
+  @Column({ name: 'about', type: 'text', nullable: true })
+  about: string | null;
 }

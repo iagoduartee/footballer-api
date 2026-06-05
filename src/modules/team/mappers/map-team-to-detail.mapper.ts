@@ -7,6 +7,9 @@ export function mapTeamToDetailDto(team: Team): TeamDetailDto {
   const dto = new TeamDetailDto();
   dto.id = team.id;
   dto.name = team.name;
+  dto.city = team.city;
+  dto.state = team.state;
+  dto.about = team.about;
   dto.owner = mapUserToPublicDto(team.owner);
   dto.coach = mapCoachProfileToDetailDto(team.coach);
   return dto;

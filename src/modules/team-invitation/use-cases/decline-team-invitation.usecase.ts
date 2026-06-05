@@ -4,6 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { PlayerProfile } from '../../player/entities/player-profile.entity';
 import { PlayerProfileRepository } from '../../player/repositories/player-profile.repository';
 import { TeamInvitationDetailDto } from '../dto/team-invitation-detail.dto';
 import { TeamInvitationStatus } from '../enums/team-invitation-status.enum';
@@ -21,17 +22,37 @@ export class DeclineTeamInvitationUseCase {
     invitationId: string,
     playerProfileId: string,
   ): Promise<TeamInvitationDetailDto> {
+    const player = await this.playerProfileRepository.findById(playerProfileId);
+
+    if (!player) {
+      throw new NotFoundException('Player profile not found');
+    }
+
+    return this.declineInvitation(invitationId, player);
+  }
+
+  async executeByUserId(
+    invitationId: string,
+    userId: string,
+  ): Promise<TeamInvitationDetailDto> {
+    const player = await this.playerProfileRepository.findByUserId(userId);
+
+    if (!player) {
+      throw new NotFoundException('Player profile not found');
+    }
+
+    return this.declineInvitation(invitationId, player);
+  }
+
+  private async declineInvitation(
+    invitationId: string,
+    player: PlayerProfile,
+  ): Promise<TeamInvitationDetailDto> {
     const invitation =
       await this.teamInvitationRepository.findById(invitationId);
 
     if (!invitation) {
       throw new NotFoundException('Team invitation not found');
-    }
-
-    const player = await this.playerProfileRepository.findById(playerProfileId);
-
-    if (!player) {
-      throw new NotFoundException('Player profile not found');
     }
 
     if (player.id !== invitation.player.id) {

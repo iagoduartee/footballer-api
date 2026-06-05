@@ -1,0 +1,109 @@
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { CompetitionOrganizerRepository } from '../../competition-organizer/repositories/competition-organizer.repository';
+import { CreateMatchEvaluationsForFinishedMatchUseCase } from '../../match-evaluation/use-cases/create-match-evaluations-for-finished-match.usecase';
+import { CreateMatchPlayerStatsForFinishedMatchUseCase } from '../../match-player-stats/use-cases/create-match-player-stats-for-finished-match.usecase';
+import { MatchPlayerStatRepository } from '../../match-player-stats/repositories/match-player-stat.repository';
+import { FinalizeMatchAsOrganizerDto } from '../dto/finalize-match-as-organizer.dto';
+import { MatchDetailDto } from '../dto/match-detail.dto';
+import { MatchStatus } from '../enums/match-status.enum';
+import { mapMatchToDetailDto } from '../mappers/map-match-to-detail.mapper';
+import { MatchRepository } from '../repositories/match.repository';
+import { matchesFinalizeMatchPayload } from '../utils/matches-finalize-match-payload';
+
+/**
+ * Finalizes a match for the tournament organizer.
+ * Safe to retry with the same body when the match is already FINISHED (idempotent).
+ */
+@Injectable()
+export class FinalizeMatchAsOrganizerUseCase {
+  constructor(
+    private readonly competitionOrganizerRepository: CompetitionOrganizerRepository,
+    private readonly matchRepository: MatchRepository,
+    private readonly matchPlayerStatRepository: MatchPlayerStatRepository,
+    private readonly createMatchPlayerStatsForFinishedMatchUseCase: CreateMatchPlayerStatsForFinishedMatchUseCase,
+    private readonly createMatchEvaluationsForFinishedMatchUseCase: CreateMatchEvaluationsForFinishedMatchUseCase,
+  ) {}
+
+  async executeByUserId(
+    userId: string,
+    matchId: string,
+    input: FinalizeMatchAsOrganizerDto,
+  ): Promise<MatchDetailDto> {
+    const organizer =
+      await this.competitionOrganizerRepository.findByOwnerUserId(userId);
+    if (!organizer) {
+      throw new NotFoundException('Competition organizer not found');
+    }
+    const match = await this.matchRepository.findById(matchId);
+    if (!match) {
+      throw new NotFoundException('Match not found');
+    }
+    if (match.tournament.organizer.id !== organizer.id) {
+      throw new ForbiddenException(
+        'You can only finalize matches from your own tournaments',
+      );
+    }
+    this.assertSingleMvp(input);
+    if (match.status === MatchStatus.FINISHED) {
+      await this.assertIdempotentReplayOrThrow(matchId, match, input);
+      await this.completeFinalizationSideEffects(matchId, input);
+      return this.loadMatchDetailDto(matchId);
+    }
+    if (match.status !== MatchStatus.CREATED) {
+      throw new BadRequestException('Only created matches can be finalized');
+    }
+    match.teamAScore = input.teamAScore;
+    match.teamBScore = input.teamBScore;
+    match.status = MatchStatus.FINISHED;
+    await this.matchRepository.save(match);
+    await this.completeFinalizationSideEffects(matchId, input);
+    return this.loadMatchDetailDto(matchId);
+  }
+
+  private async assertIdempotentReplayOrThrow(
+    matchId: string,
+    match: NonNullable<Awaited<ReturnType<MatchRepository['findById']>>>,
+    input: FinalizeMatchAsOrganizerDto,
+  ): Promise<void> {
+    const existingStats =
+      await this.matchPlayerStatRepository.findByMatchId(matchId);
+    if (matchesFinalizeMatchPayload(match, existingStats, input)) {
+      return;
+    }
+    throw new ConflictException(
+      'Match was already finalized with different data',
+    );
+  }
+
+  private async completeFinalizationSideEffects(
+    matchId: string,
+    input: FinalizeMatchAsOrganizerDto,
+  ): Promise<void> {
+    await this.createMatchPlayerStatsForFinishedMatchUseCase.execute(
+      matchId,
+      input.playerStats,
+    );
+    await this.createMatchEvaluationsForFinishedMatchUseCase.execute(matchId);
+  }
+
+  private async loadMatchDetailDto(matchId: string): Promise<MatchDetailDto> {
+    const match = await this.matchRepository.findById(matchId);
+    if (!match) {
+      throw new NotFoundException('Match not found');
+    }
+    return mapMatchToDetailDto(match);
+  }
+
+  private assertSingleMvp(input: FinalizeMatchAsOrganizerDto): void {
+    const mvpCount = input.playerStats.filter((stat) => stat.isMvp).length;
+    if (mvpCount > 1) {
+      throw new BadRequestException('Only one player can be marked as MVP');
+    }
+  }
+}

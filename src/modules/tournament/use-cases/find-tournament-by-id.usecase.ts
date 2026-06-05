@@ -1,19 +1,34 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { TournamentDetailDto } from '../dto/tournament-detail.dto';
-import { mapTournamentToDetailDto } from '../mappers/map-tournament-to-detail.mapper';
+import { MatchRepository } from '../../match/repositories/match.repository';
+import { RegistrationStatus } from '../../team-registration/enums/registration-status.enum';
+import { TeamRegistrationRepository } from '../../team-registration/repositories/team-registration.repository';
+import { TournamentDetailWithParticipatingTeamsDto } from '../dto/tournament-detail-with-participating-teams.dto';
+import { mapTournamentToDetailWithParticipatingTeamsDto } from '../mappers/map-tournament-to-detail-with-participating-teams.mapper';
 import { TournamentRepository } from '../repositories/tournament.repository';
 
 @Injectable()
 export class FindTournamentByIdUseCase {
-  constructor(private readonly tournamentRepository: TournamentRepository) {}
+  constructor(
+    private readonly tournamentRepository: TournamentRepository,
+    private readonly teamRegistrationRepository: TeamRegistrationRepository,
+    private readonly matchRepository: MatchRepository,
+  ) {}
 
-  async execute(id: string): Promise<TournamentDetailDto> {
+  async execute(id: string): Promise<TournamentDetailWithParticipatingTeamsDto> {
     const tournament = await this.tournamentRepository.findById(id);
-
     if (!tournament) {
       throw new NotFoundException('Tournament not found');
     }
-
-    return mapTournamentToDetailDto(tournament);
+    const approvedRegistrations =
+      await this.teamRegistrationRepository.findByTournamentId(
+        id,
+        RegistrationStatus.APPROVED,
+      );
+    const matches = await this.matchRepository.findAllByTournamentId(id);
+    return mapTournamentToDetailWithParticipatingTeamsDto(
+      tournament,
+      approvedRegistrations,
+      matches,
+    );
   }
 }

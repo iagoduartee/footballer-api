@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PlayerProfileRepository } from '../../player/repositories/player-profile.repository';
+import { PlayerProfile } from '../../player/entities/player-profile.entity';
 import { TeamMembership } from '../../team-membership/entities/team-membership.entity';
 import { TeamMembershipRepository } from '../../team-membership/repositories/team-membership.repository';
 import { TeamInvitationDetailDto } from '../dto/team-invitation-detail.dto';
@@ -24,17 +25,37 @@ export class AcceptTeamInvitationUseCase {
     invitationId: string,
     playerProfileId: string,
   ): Promise<TeamInvitationDetailDto> {
+    const player = await this.playerProfileRepository.findById(playerProfileId);
+
+    if (!player) {
+      throw new NotFoundException('Player profile not found');
+    }
+
+    return this.acceptInvitation(invitationId, player);
+  }
+
+  async executeByUserId(
+    invitationId: string,
+    userId: string,
+  ): Promise<TeamInvitationDetailDto> {
+    const player = await this.playerProfileRepository.findByUserId(userId);
+
+    if (!player) {
+      throw new NotFoundException('Player profile not found');
+    }
+
+    return this.acceptInvitation(invitationId, player);
+  }
+
+  private async acceptInvitation(
+    invitationId: string,
+    player: PlayerProfile,
+  ): Promise<TeamInvitationDetailDto> {
     const invitation =
       await this.teamInvitationRepository.findById(invitationId);
 
     if (!invitation) {
       throw new NotFoundException('Team invitation not found');
-    }
-
-    const player = await this.playerProfileRepository.findById(playerProfileId);
-
-    if (!player) {
-      throw new NotFoundException('Player profile not found');
     }
 
     if (player.id !== invitation.player.id) {

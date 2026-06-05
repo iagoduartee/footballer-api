@@ -1,4 +1,5 @@
 import { forwardRef, Module } from '@nestjs/common';
+import { AuthModule } from '../auth/auth.module';
 import { PlayerModule } from '../player/player.module';
 import { TeamMembershipModule } from '../team-membership/team-membership.module';
 import { TeamModule } from '../team/team.module';
@@ -13,7 +14,12 @@ import { GetMyTeamInvitationsUseCase } from './use-cases/get-my-team-invitations
 import { FindTeamInvitationsByPlayerAndStatusUseCase } from './use-cases/find-team-invitations-by-player-and-status.usecase';
 
 @Module({
-  imports: [forwardRef(() => TeamModule), PlayerModule, TeamMembershipModule],
+  imports: [
+    AuthModule,
+    forwardRef(() => TeamModule),
+    PlayerModule,
+    TeamMembershipModule,
+  ],
   providers: [
     TeamInvitationService,
     AcceptTeamInvitationUseCase,

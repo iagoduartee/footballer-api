@@ -1,33 +1,54 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { mapTeamToSummaryDto } from '../../team/mappers/map-team-to-summary.mapper';
+import { MatchPlayerStatRepository } from '../../match-player-stats/repositories/match-player-stat.repository';
+import { PlayerStatsRepository } from '../../player-stats/repositories/player-stats.repository';
 import { TeamMembershipRepository } from '../../team-membership/repositories/team-membership.repository';
 import { PlayerMeProfileDto } from '../dto/player-me-profile.dto';
-import { mapPlayerProfileToDetailDto } from '../mappers/map-player-profile-detail.mapper';
+import { PlayerProfile } from '../entities/player-profile.entity';
+import { buildPlayerProfileView } from '../mappers/build-player-profile-view';
 import { PlayerProfileRepository } from '../repositories/player-profile.repository';
+import { GetPlayerAchievementTotalsUseCase } from './get-player-achievement-totals.usecase';
 
 @Injectable()
 export class GetMyPlayerProfileUseCase {
   constructor(
     private readonly playerProfileRepository: PlayerProfileRepository,
     private readonly teamMembershipRepository: TeamMembershipRepository,
+    private readonly playerStatsRepository: PlayerStatsRepository,
+    private readonly matchPlayerStatRepository: MatchPlayerStatRepository,
+    private readonly getPlayerAchievementTotalsUseCase: GetPlayerAchievementTotalsUseCase,
   ) {}
 
   async execute(playerProfileId: string): Promise<PlayerMeProfileDto> {
     const player = await this.playerProfileRepository.findById(playerProfileId);
-
     if (!player) {
       throw new NotFoundException('Player profile not found');
     }
+    return this.mapToMeProfileDto(player);
+  }
 
-    const activeMembership =
-      await this.teamMembershipRepository.findActiveByPlayerId(player.id);
+  async executeByUserId(userId: string): Promise<PlayerMeProfileDto> {
+    const player = await this.playerProfileRepository.findByUserId(userId);
+    if (!player) {
+      throw new NotFoundException('Player profile not found');
+    }
+    return this.mapToMeProfileDto(player);
+  }
 
+  private async mapToMeProfileDto(player: PlayerProfile): Promise<PlayerMeProfileDto> {
+    const [view, achievementTotals] = await Promise.all([
+      buildPlayerProfileView(player, {
+        teamMembershipRepository: this.teamMembershipRepository,
+        playerStatsRepository: this.playerStatsRepository,
+        matchPlayerStatRepository: this.matchPlayerStatRepository,
+      }),
+      this.getPlayerAchievementTotalsUseCase.execute(player.id),
+    ]);
     const dto = new PlayerMeProfileDto();
-    dto.player = mapPlayerProfileToDetailDto(player);
-    dto.team = activeMembership
-      ? mapTeamToSummaryDto(activeMembership.team)
-      : null;
-
+    dto.player = view.player;
+    dto.team = view.team;
+    dto.stats = view.stats;
+    dto.matchHistory = view.matchHistory;
+    dto.achievementTotals = achievementTotals;
     return dto;
   }
 }

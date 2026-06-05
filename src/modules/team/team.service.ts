@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { TeamMembershipByTeamDetailDto } from '../team-membership/dto/team-membership-by-team-detail.dto';
-import { CreateTeamDto } from './dto/create-team.dto';
+import { CreateTeamAsCoachDto } from './dto/create-team-as-coach.dto';
 import { TeamCreatedDto } from './dto/team-created.dto';
 import { TeamDetailDto } from './dto/team-detail.dto';
 import { TeamDetailWithPlayersDto } from './dto/team-detail-with-players.dto';
@@ -22,8 +22,11 @@ export class TeamService {
     private readonly getTeamWithRosterUseCase: GetTeamWithRosterUseCase,
   ) {}
 
-  async createTeam(input: CreateTeamDto): Promise<TeamCreatedDto> {
-    return this.createTeamUseCase.execute(input);
+  async createTeamAsCoachByUserId(
+    userId: string,
+    input: CreateTeamAsCoachDto,
+  ): Promise<TeamCreatedDto> {
+    return this.createTeamUseCase.executeForCoachUser(userId, input);
   }
 
   async getAllTeams(): Promise<TeamDetailDto[]> {
@@ -34,6 +37,12 @@ export class TeamService {
     playerProfileId: string,
   ): Promise<TeamDetailWithPlayersDto> {
     return this.getMyTeamUseCase.execute(playerProfileId);
+  }
+
+  async getMyTeamByPlayerUserId(
+    userId: string,
+  ): Promise<TeamDetailWithPlayersDto> {
+    return this.getMyTeamUseCase.executeByUserId(userId);
   }
 
   async getMyTeamByCoachProfileId(

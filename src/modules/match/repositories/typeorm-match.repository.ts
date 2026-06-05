@@ -1,6 +1,14 @@
 import { Injectable } from '@nestjs/common';
-import { DataSource, Repository } from 'typeorm';
+import {
+  DataSource,
+  IsNull,
+  LessThanOrEqual,
+  MoreThanOrEqual,
+  Not,
+  Repository,
+} from 'typeorm';
 import { Match } from '../entities/match.entity';
+import { MatchStatus } from '../enums/match-status.enum';
 import { MatchRepository } from './match.repository';
 
 @Injectable()
@@ -11,10 +19,100 @@ export class TypeOrmMatchRepository implements MatchRepository {
     this.repository = this.dataSource.getRepository(Match);
   }
 
+  async create(match: Match): Promise<Match> {
+    return this.repository.save(match);
+  }
+
+  async save(match: Match): Promise<Match> {
+    return this.repository.save(match);
+  }
+
   async findById(id: string): Promise<Match | null> {
     return this.repository.findOne({
       where: { id },
-      relations: ['tournament', 'teamA', 'teamB'],
+      relations: [
+        'tournament',
+        'tournament.organizer',
+        'teamA',
+        'teamA.coach',
+        'teamA.coach.user',
+        'teamB',
+        'teamB.coach',
+        'teamB.coach.user',
+      ],
     });
+  }
+
+  async findAllByTournamentId(tournamentId: string): Promise<Match[]> {
+    return this.repository.find({
+      where: { tournament: { id: tournamentId } },
+      relations: [
+        'tournament',
+        'teamA',
+        'teamA.coach',
+        'teamA.coach.user',
+        'teamB',
+        'teamB.coach',
+        'teamB.coach.user',
+      ],
+      order: { matchDate: 'ASC' },
+    });
+  }
+
+  async findUpcomingByTournamentId(
+    tournamentId: string,
+    limit: number,
+  ): Promise<Match[]> {
+    return this.repository.find({
+      where: {
+        tournament: { id: tournamentId },
+        status: MatchStatus.CREATED,
+        matchDate: MoreThanOrEqual(new Date()),
+      },
+      relations: ['tournament', 'teamA', 'teamA.coach', 'teamB', 'teamB.coach'],
+      order: { matchDate: 'ASC' },
+      take: limit,
+    });
+  }
+
+  async findRecentByTournamentId(
+    tournamentId: string,
+    limit: number,
+  ): Promise<Match[]> {
+    return this.repository.find({
+      where: {
+        tournament: { id: tournamentId },
+        status: MatchStatus.FINISHED,
+        matchDate: LessThanOrEqual(new Date()),
+        teamAScore: Not(IsNull()),
+        teamBScore: Not(IsNull()),
+      },
+      relations: ['tournament', 'teamA', 'teamA.coach', 'teamB', 'teamB.coach'],
+      order: { matchDate: 'DESC' },
+      take: limit,
+    });
+  }
+
+  async countByTournamentIds(
+    tournamentIds: string[],
+  ): Promise<Map<string, number>> {
+    if (tournamentIds.length === 0) {
+      return new Map();
+    }
+    const rows = await this.repository
+      .createQueryBuilder('match')
+      .select('match.tournament_id', 'tournamentId')
+      .addSelect('COUNT(*)', 'count')
+      .where('match.tournament_id IN (:...tournamentIds)', { tournamentIds })
+      .groupBy('match.tournament_id')
+      .getRawMany<{ tournamentId: string; count: string }>();
+    const counts = new Map<string, number>();
+    for (const tournamentId of tournamentIds) {
+      counts.set(tournamentId, 0);
+    }
+    for (const row of rows) {
+      counts.set(row.tournamentId, Number(row.count));
+    }
+    return counts;
   }
 }

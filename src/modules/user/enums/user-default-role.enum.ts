@@ -1,0 +1,5 @@
+export enum UserDefaultRole {
+  PLAYER = 'PLAYER',
+  COACH = 'COACH',
+  COMPETITION_ORGANIZER = 'COMPETITION_ORGANIZER',
+}

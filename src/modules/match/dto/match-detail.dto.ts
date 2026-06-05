@@ -8,5 +8,7 @@ export class MatchDetailDto {
   /** ISO 8601 when set. */
   matchDate: string | null;
   location: string | null;
+  teamAScore: number | null;
+  teamBScore: number | null;
   status: MatchStatus | null;
 }

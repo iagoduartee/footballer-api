@@ -7,6 +7,7 @@ import {
   PrimaryGeneratedColumn,
 } from 'typeorm';
 import { CoachProfile } from '../../coach/entities/coach-profile.entity';
+import { BrazilianState } from '../../tournament/enums/brazilian-state.enum';
 import { User } from '../../user/entities/user.entity';
 
 /** Persistence model for the `teams` table. */
@@ -17,6 +18,15 @@ export class Team {
 
   @Column({ name: 'name', type: 'text' })
   name: string;
+
+  @Column({ name: 'city', type: 'text', nullable: true })
+  city: string | null;
+
+  @Column({ name: 'state', type: 'varchar', length: 2, nullable: true })
+  state: BrazilianState | null;
+
+  @Column({ name: 'about', type: 'text', nullable: true })
+  about: string | null;
 
   @ManyToOne(() => User, { nullable: false })
   @JoinColumn({ name: 'owner_user_id', referencedColumnName: 'id' })
