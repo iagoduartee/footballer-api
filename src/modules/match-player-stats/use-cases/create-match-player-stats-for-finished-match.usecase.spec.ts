@@ -8,6 +8,7 @@ import { TeamMembershipRepository } from '../../team-membership/repositories/tea
 import { Team } from '../../team/entities/team.entity';
 import { MatchPlayerStat } from '../entities/match-player-stat.entity';
 import { MatchPlayerStatRepository } from '../repositories/match-player-stat.repository';
+import { GenerateFeedEventsForFinishedMatchUseCase } from '../../feed/use-cases/generate-feed-events-for-finished-match.usecase';
 import { CreatePlayerAchievementsForFinishedMatchUseCase } from '../../player-achievement/use-cases/create-player-achievements-for-finished-match.usecase';
 import { UpdatePlayerStatsFromFinishedMatchUseCase } from '../../player-stats/use-cases/update-player-stats-from-finished-match.usecase';
 import { CreateMatchPlayerStatsForFinishedMatchUseCase } from './create-match-player-stats-for-finished-match.usecase';
@@ -46,17 +47,25 @@ describe('CreateMatchPlayerStatsForFinishedMatchUseCase', () => {
   const updatePlayerStatsFromFinishedMatchUseCase =
     updatePlayerStatsFromFinishedMatchUseCaseMock as unknown as UpdatePlayerStatsFromFinishedMatchUseCase;
 
+  const generateFeedEventsForFinishedMatchUseCaseMock = {
+    execute: jest.fn(),
+  };
+  const generateFeedEventsForFinishedMatchUseCase =
+    generateFeedEventsForFinishedMatchUseCaseMock as unknown as GenerateFeedEventsForFinishedMatchUseCase;
+
   beforeEach(() => {
     jest.clearAllMocks();
     createPlayerAchievementsForFinishedMatchUseCaseMock.execute.mockResolvedValue(
       [],
     );
+    generateFeedEventsForFinishedMatchUseCaseMock.execute.mockResolvedValue([]);
     useCase = new CreateMatchPlayerStatsForFinishedMatchUseCase(
       matchPlayerStatRepository,
       matchRepository,
       teamMembershipRepository,
       createPlayerAchievementsForFinishedMatchUseCase,
       updatePlayerStatsFromFinishedMatchUseCase,
+      generateFeedEventsForFinishedMatchUseCase,
     );
   });
 

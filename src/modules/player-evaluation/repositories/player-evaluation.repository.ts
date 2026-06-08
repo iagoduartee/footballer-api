@@ -19,4 +19,8 @@ export abstract class PlayerEvaluationRepository {
     playerId: string,
     teamId: string,
   ): Promise<PlayerEvaluation[]>;
+  abstract findByCoachIdAndTeamId(
+    coachId: string,
+    teamId: string,
+  ): Promise<PlayerEvaluation[]>;
 }

@@ -4,6 +4,8 @@ import { CreateCoachProfileUseCase } from './use-cases/create-coach-profile.usec
 import { CreateTeamInvitationAsCoachUseCase } from './use-cases/create-team-invitation-as-coach.usecase';
 import { FindCoachProfileByUserIdUseCase } from './use-cases/find-coach-profile-by-user-id.usecase';
 import { GetCoachHomeUseCase } from './use-cases/get-coach-home.usecase';
+import { GetMyCoachProfileUseCase } from './use-cases/get-my-coach-profile.usecase';
+import { GetPublicCoachProfileUseCase } from './use-cases/get-public-coach-profile.usecase';
 import { GetMatchEvaluationDetailAsCoachUseCase } from './use-cases/get-match-evaluation-detail-as-coach.usecase';
 import { GetTeamInvitationsAsCoachUseCase } from './use-cases/get-team-invitations-as-coach.usecase';
 import { SubmitMatchEvaluationAsCoachUseCase } from './use-cases/submit-match-evaluation-as-coach.usecase';
@@ -41,6 +43,14 @@ describe('CoachService', () => {
         },
         {
           provide: GetCoachHomeUseCase,
+          useValue: { execute: jest.fn() },
+        },
+        {
+          provide: GetMyCoachProfileUseCase,
+          useValue: { execute: jest.fn(), executeByUserId: jest.fn() },
+        },
+        {
+          provide: GetPublicCoachProfileUseCase,
           useValue: { execute: jest.fn() },
         },
         {

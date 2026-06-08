@@ -93,6 +93,25 @@ export class TypeOrmMatchRepository implements MatchRepository {
     });
   }
 
+  async findFinishedByCoachId(coachProfileId: string): Promise<Match[]> {
+    return this.repository
+      .createQueryBuilder('match')
+      .innerJoinAndSelect('match.tournament', 'tournament')
+      .innerJoinAndSelect('match.teamA', 'teamA')
+      .innerJoinAndSelect('teamA.coach', 'teamACoach')
+      .innerJoinAndSelect('match.teamB', 'teamB')
+      .innerJoinAndSelect('teamB.coach', 'teamBCoach')
+      .where('match.status = :status', { status: MatchStatus.FINISHED })
+      .andWhere('match.team_a_score IS NOT NULL')
+      .andWhere('match.team_b_score IS NOT NULL')
+      .andWhere(
+        '(teamA.coach_id = :coachProfileId OR teamB.coach_id = :coachProfileId)',
+        { coachProfileId },
+      )
+      .orderBy('match.match_date', 'DESC')
+      .getMany();
+  }
+
   async countByTournamentIds(
     tournamentIds: string[],
   ): Promise<Map<string, number>> {

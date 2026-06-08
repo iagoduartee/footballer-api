@@ -20,6 +20,8 @@ import { PlayerEvaluationModule } from './modules/player-evaluation/player-evalu
 import { PlayerAchievementModule } from './modules/player-achievement/player-achievement.module';
 import { PlayerStatsModule } from './modules/player-stats/player-stats.module';
 import { SearchModule } from './modules/search/search.module';
+import { FeedModule } from './modules/feed/feed.module';
+import { PostMatchModule } from './modules/post-match/post-match.module';
 
 @Module({
   imports: [
@@ -54,6 +56,8 @@ import { SearchModule } from './modules/search/search.module';
     PlayerAchievementModule,
     PlayerStatsModule,
     SearchModule,
+    FeedModule,
+    PostMatchModule,
   ],
   controllers: [AppController],
   providers: [AppService],

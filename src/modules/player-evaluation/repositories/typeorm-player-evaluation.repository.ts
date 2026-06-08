@@ -72,4 +72,16 @@ export class TypeOrmPlayerEvaluationRepository
       },
     });
   }
+
+  async findByCoachIdAndTeamId(
+    coachId: string,
+    teamId: string,
+  ): Promise<PlayerEvaluation[]> {
+    return this.repository.find({
+      where: {
+        coach: { id: coachId },
+        team: { id: teamId },
+      },
+    });
+  }
 }

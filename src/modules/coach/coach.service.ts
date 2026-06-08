@@ -7,12 +7,16 @@ import { TeamInvitationDetailDto } from '../team-invitation/dto/team-invitation-
 import { CreateCoachProfileDto } from './dto/create-coach-profile.dto';
 import { CreateCoachTeamInvitationDto } from './dto/create-coach-team-invitation.dto';
 import { CoachHomeDto } from './dto/coach-home.dto';
+import { CoachMeProfileDto } from './dto/coach-me-profile.dto';
 import { CoachProfileDetailDto } from './dto/coach-profile-detail.dto';
+import { CoachPublicProfileDto } from './dto/coach-public-profile.dto';
 import { CreateCoachProfileUseCase } from './use-cases/create-coach-profile.usecase';
 import { CreateTeamInvitationAsCoachUseCase } from './use-cases/create-team-invitation-as-coach.usecase';
 import { FindCoachProfileByUserIdUseCase } from './use-cases/find-coach-profile-by-user-id.usecase';
 import { CoachMatchEvaluationDetailDto } from './dto/coach-match-evaluation-detail.dto';
 import { GetCoachHomeUseCase } from './use-cases/get-coach-home.usecase';
+import { GetMyCoachProfileUseCase } from './use-cases/get-my-coach-profile.usecase';
+import { GetPublicCoachProfileUseCase } from './use-cases/get-public-coach-profile.usecase';
 import { GetMatchEvaluationDetailAsCoachUseCase } from './use-cases/get-match-evaluation-detail-as-coach.usecase';
 import { GetTeamInvitationsAsCoachUseCase } from './use-cases/get-team-invitations-as-coach.usecase';
 import { SubmitMatchEvaluationAsCoachUseCase } from './use-cases/submit-match-evaluation-as-coach.usecase';
@@ -27,6 +31,8 @@ export class CoachService {
     private readonly createTeamInvitationAsCoachUseCase: CreateTeamInvitationAsCoachUseCase,
     private readonly findCoachProfileByUserIdUseCase: FindCoachProfileByUserIdUseCase,
     private readonly getCoachHomeUseCase: GetCoachHomeUseCase,
+    private readonly getMyCoachProfileUseCase: GetMyCoachProfileUseCase,
+    private readonly getPublicCoachProfileUseCase: GetPublicCoachProfileUseCase,
     private readonly getMatchEvaluationDetailAsCoachUseCase: GetMatchEvaluationDetailAsCoachUseCase,
     private readonly submitMatchEvaluationAsCoachUseCase: SubmitMatchEvaluationAsCoachUseCase,
     private readonly getTeamInvitationsAsCoachUseCase: GetTeamInvitationsAsCoachUseCase,
@@ -45,6 +51,20 @@ export class CoachService {
     userId: string,
   ): Promise<CoachProfileDetailDto> {
     return this.findCoachProfileByUserIdUseCase.execute(userId);
+  }
+
+  async getMyCoachProfile(coachProfileId: string): Promise<CoachMeProfileDto> {
+    return this.getMyCoachProfileUseCase.execute(coachProfileId);
+  }
+
+  async getMyCoachProfileByUserId(userId: string): Promise<CoachMeProfileDto> {
+    return this.getMyCoachProfileUseCase.executeByUserId(userId);
+  }
+
+  async getPublicCoachProfile(
+    coachProfileId: string,
+  ): Promise<CoachPublicProfileDto> {
+    return this.getPublicCoachProfileUseCase.execute(coachProfileId);
   }
 
   async getCoachHome(coachProfileId: string): Promise<CoachHomeDto> {

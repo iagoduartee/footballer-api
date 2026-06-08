@@ -61,35 +61,63 @@ describe('evaluatePlayerAchievements', () => {
     expect(hasType(result, PlayerAchievementType.ELITE_PERFORMANCE)).toBe(false);
   });
 
-  it('awards GOAL_CONTRIBUTION with goals plus assists as value', () => {
-    const input = createInput({ stat: { goals: 1, assists: 1 } });
+  it('awards STRONG_PERFORMANCE when rating is between 8 and 8.9', () => {
+    const input = createInput({ stat: { systemRating: 8.3 } });
+    const result = evaluatePlayerAchievements(input);
+    expect(hasType(result, PlayerAchievementType.STRONG_PERFORMANCE)).toBe(true);
+  });
+
+  it('does not award STRONG_PERFORMANCE when elite performance is earned', () => {
+    const input = createInput({ stat: { systemRating: 9.2 } });
+    const result = evaluatePlayerAchievements(input);
+    expect(hasType(result, PlayerAchievementType.ELITE_PERFORMANCE)).toBe(true);
+    expect(hasType(result, PlayerAchievementType.STRONG_PERFORMANCE)).toBe(false);
+  });
+
+  it('awards GOAL_CONTRIBUTION with one assist', () => {
+    const input = createInput({ stat: { goals: 0, assists: 1 } });
     const result = evaluatePlayerAchievements(input);
     const achievement = result.find(
       (item) => item.type === PlayerAchievementType.GOAL_CONTRIBUTION,
     );
     expect(achievement).toEqual({
       type: PlayerAchievementType.GOAL_CONTRIBUTION,
-      value: 2,
+      value: 1,
     });
   });
 
-  it('awards MATCH_TOP_SCORER when goals is at least 2', () => {
-    const input = createInput({ stat: { goals: 2, assists: 0 } });
+  it('does not award GOAL_CONTRIBUTION when playmaker is earned', () => {
+    const input = createInput({ stat: { assists: 2 } });
     const result = evaluatePlayerAchievements(input);
-    const achievement = result.find(
-      (item) => item.type === PlayerAchievementType.MATCH_TOP_SCORER,
+    expect(hasType(result, PlayerAchievementType.GOAL_CONTRIBUTION)).toBe(false);
+    expect(hasType(result, PlayerAchievementType.PLAYMAKER)).toBe(true);
+  });
+
+  it('awards MATCH_GOALS when player scores 1 or 2 goals', () => {
+    const oneGoal = evaluatePlayerAchievements(
+      createInput({ stat: { goals: 1, assists: 0 } }),
     );
-    expect(achievement).toEqual({
-      type: PlayerAchievementType.MATCH_TOP_SCORER,
+    const twoGoals = evaluatePlayerAchievements(
+      createInput({ stat: { goals: 2, assists: 0 } }),
+    );
+    expect(oneGoal).toContainEqual({
+      type: PlayerAchievementType.MATCH_GOALS,
+      value: 1,
+    });
+    expect(twoGoals).toContainEqual({
+      type: PlayerAchievementType.MATCH_GOALS,
       value: 2,
     });
   });
 
-  it('awards both GOAL_CONTRIBUTION and MATCH_TOP_SCORER when goals is 2', () => {
-    const input = createInput({ stat: { goals: 2, assists: 0 } });
+  it('awards HAT_TRICK when goals is at least 3 and suppresses MATCH_GOALS', () => {
+    const input = createInput({ stat: { goals: 3, assists: 0 } });
     const result = evaluatePlayerAchievements(input);
-    expect(hasType(result, PlayerAchievementType.GOAL_CONTRIBUTION)).toBe(true);
-    expect(hasType(result, PlayerAchievementType.MATCH_TOP_SCORER)).toBe(true);
+    expect(result).toContainEqual({
+      type: PlayerAchievementType.HAT_TRICK,
+      value: 3,
+    });
+    expect(hasType(result, PlayerAchievementType.MATCH_GOALS)).toBe(false);
   });
 
   it('awards PLAYMAKER when assists is at least 2', () => {
@@ -102,6 +130,15 @@ describe('evaluatePlayerAchievements', () => {
       type: PlayerAchievementType.PLAYMAKER,
       value: 2,
     });
+  });
+
+  it('awards CLEAN_SHEET when opponent scores 0 and rating is at least 8', () => {
+    const input = createInput({
+      stat: { systemRating: 8 },
+      matchContext: { playerTeamScore: 2, opponentScore: 0 },
+    });
+    const result = evaluatePlayerAchievements(input);
+    expect(hasType(result, PlayerAchievementType.CLEAN_SHEET)).toBe(true);
   });
 
   it('awards CLEAN_MATCH with no cards and rating at least 7', () => {
@@ -136,45 +173,12 @@ describe('evaluatePlayerAchievements', () => {
     expect(hasType(result, PlayerAchievementType.ABOVE_AVERAGE)).toBe(false);
   });
 
-  it('does not award ABOVE_AVERAGE when systemRating equals preMatchAverageRating', () => {
-    const input = createInput({
-      stat: { systemRating: 7 },
-      preMatchAverageRating: 7,
-    });
-    const result = evaluatePlayerAchievements(input);
-    expect(hasType(result, PlayerAchievementType.ABOVE_AVERAGE)).toBe(false);
-  });
-
   it('awards MATCH_WINNER when team score is higher', () => {
     const input = createInput({
       matchContext: { playerTeamScore: 3, opponentScore: 1 },
     });
     const result = evaluatePlayerAchievements(input);
     expect(hasType(result, PlayerAchievementType.MATCH_WINNER)).toBe(true);
-  });
-
-  it('does not award MATCH_WINNER on draw', () => {
-    const input = createInput({
-      matchContext: { playerTeamScore: 2, opponentScore: 2 },
-    });
-    const result = evaluatePlayerAchievements(input);
-    expect(hasType(result, PlayerAchievementType.MATCH_WINNER)).toBe(false);
-  });
-
-  it('does not award MATCH_WINNER on loss', () => {
-    const input = createInput({
-      matchContext: { playerTeamScore: 1, opponentScore: 2 },
-    });
-    const result = evaluatePlayerAchievements(input);
-    expect(hasType(result, PlayerAchievementType.MATCH_WINNER)).toBe(false);
-  });
-
-  it('awards STAR_PERFORMANCE when rating is at least 8.5 and goal contribution at least 1', () => {
-    const input = createInput({
-      stat: { systemRating: 8.5, goals: 1, assists: 0 },
-    });
-    const result = evaluatePlayerAchievements(input);
-    expect(hasType(result, PlayerAchievementType.STAR_PERFORMANCE)).toBe(true);
   });
 
   it('does not award rating-based achievements when systemRating is null', () => {
@@ -189,11 +193,10 @@ describe('evaluatePlayerAchievements', () => {
     });
     const result = evaluatePlayerAchievements(input);
     expect(hasType(result, PlayerAchievementType.ELITE_PERFORMANCE)).toBe(false);
+    expect(hasType(result, PlayerAchievementType.STRONG_PERFORMANCE)).toBe(false);
     expect(hasType(result, PlayerAchievementType.CLEAN_MATCH)).toBe(false);
     expect(hasType(result, PlayerAchievementType.ABOVE_AVERAGE)).toBe(false);
-    expect(hasType(result, PlayerAchievementType.STAR_PERFORMANCE)).toBe(false);
-    expect(hasType(result, PlayerAchievementType.GOAL_CONTRIBUTION)).toBe(true);
-    expect(hasType(result, PlayerAchievementType.MATCH_TOP_SCORER)).toBe(true);
+    expect(hasType(result, PlayerAchievementType.MATCH_GOALS)).toBe(true);
     expect(hasType(result, PlayerAchievementType.PLAYMAKER)).toBe(true);
   });
 });

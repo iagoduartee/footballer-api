@@ -21,7 +21,9 @@ import { CreateCoachProfileDto } from './dto/create-coach-profile.dto';
 import { CreateCoachTeamInvitationDto } from './dto/create-coach-team-invitation.dto';
 import { CoachHomeDto } from './dto/coach-home.dto';
 import { CoachMatchEvaluationDetailDto } from './dto/coach-match-evaluation-detail.dto';
+import { CoachMeProfileDto } from './dto/coach-me-profile.dto';
 import { CoachProfileDetailDto } from './dto/coach-profile-detail.dto';
+import { CoachPublicProfileDto } from './dto/coach-public-profile.dto';
 import { SubmitMatchEvaluationAsCoachDto } from './dto/submit-match-evaluation-as-coach.dto';
 import { CoachService } from './coach.service';
 
@@ -35,6 +37,14 @@ export class CoachController {
     @CurrentUserId() userId: string,
   ): Promise<CoachHomeDto> {
     return this.coachService.getCoachHomeByUserId(userId);
+  }
+
+  @Get('me/profile')
+  @UseGuards(JwtAuthGuard)
+  async getMyCoachProfile(
+    @CurrentUserId() userId: string,
+  ): Promise<CoachMeProfileDto> {
+    return this.coachService.getMyCoachProfileByUserId(userId);
   }
 
   @Get('me/match-evaluations/:evaluationId')
@@ -116,5 +126,12 @@ export class CoachController {
     @Param('userId', ParseUUIDPipe) userId: string,
   ): Promise<CoachProfileDetailDto> {
     return this.coachService.findCoachProfileByUserId(userId);
+  }
+
+  @Get('profiles/:coachId/public')
+  async getPublicCoachProfile(
+    @Param('coachId', ParseUUIDPipe) coachId: string,
+  ): Promise<CoachPublicProfileDto> {
+    return this.coachService.getPublicCoachProfile(coachId);
   }
 }

@@ -27,10 +27,11 @@ export type EvaluatedPlayerAchievement = {
 };
 
 const ELITE_PERFORMANCE_MIN_RATING = 9;
+const STRONG_PERFORMANCE_MIN_RATING = 8;
+const CLEAN_SHEET_MIN_RATING = 8;
 const CLEAN_MATCH_MIN_RATING = 7;
-const STAR_PERFORMANCE_MIN_RATING = 8.5;
-const GOAL_CONTRIBUTION_MIN_TOTAL = 2;
-const MATCH_TOP_SCORER_MIN_GOALS = 2;
+const HAT_TRICK_MIN_GOALS = 3;
+const MATCH_GOALS_MAX = 2;
 const PLAYMAKER_MIN_ASSISTS = 2;
 
 export function evaluatePlayerAchievements(
@@ -42,7 +43,6 @@ export function evaluatePlayerAchievements(
     return achievements;
   }
   const systemRating = resolveNumericRating(stat.systemRating);
-  const goalContribution = stat.goals + stat.assists;
   if (stat.isMvp) {
     achievements.push({ type: PlayerAchievementType.MATCH_MVP, value: null });
   }
@@ -51,16 +51,23 @@ export function evaluatePlayerAchievements(
       type: PlayerAchievementType.ELITE_PERFORMANCE,
       value: null,
     });
-  }
-  if (goalContribution >= GOAL_CONTRIBUTION_MIN_TOTAL) {
+  } else if (
+    systemRating !== null &&
+    systemRating >= STRONG_PERFORMANCE_MIN_RATING
+  ) {
     achievements.push({
-      type: PlayerAchievementType.GOAL_CONTRIBUTION,
-      value: goalContribution,
+      type: PlayerAchievementType.STRONG_PERFORMANCE,
+      value: null,
     });
   }
-  if (stat.goals >= MATCH_TOP_SCORER_MIN_GOALS) {
+  if (stat.goals >= HAT_TRICK_MIN_GOALS) {
     achievements.push({
-      type: PlayerAchievementType.MATCH_TOP_SCORER,
+      type: PlayerAchievementType.HAT_TRICK,
+      value: stat.goals,
+    });
+  } else if (stat.goals >= 1 && stat.goals <= MATCH_GOALS_MAX) {
+    achievements.push({
+      type: PlayerAchievementType.MATCH_GOALS,
       value: stat.goals,
     });
   }
@@ -68,6 +75,21 @@ export function evaluatePlayerAchievements(
     achievements.push({
       type: PlayerAchievementType.PLAYMAKER,
       value: stat.assists,
+    });
+  } else if (stat.assists >= 1) {
+    achievements.push({
+      type: PlayerAchievementType.GOAL_CONTRIBUTION,
+      value: stat.assists,
+    });
+  }
+  if (
+    systemRating !== null &&
+    systemRating >= CLEAN_SHEET_MIN_RATING &&
+    matchContext.opponentScore === 0
+  ) {
+    achievements.push({
+      type: PlayerAchievementType.CLEAN_SHEET,
+      value: null,
     });
   }
   if (
@@ -87,16 +109,6 @@ export function evaluatePlayerAchievements(
   }
   if (matchContext.playerTeamScore > matchContext.opponentScore) {
     achievements.push({ type: PlayerAchievementType.MATCH_WINNER, value: null });
-  }
-  if (
-    systemRating !== null &&
-    systemRating >= STAR_PERFORMANCE_MIN_RATING &&
-    goalContribution >= 1
-  ) {
-    achievements.push({
-      type: PlayerAchievementType.STAR_PERFORMANCE,
-      value: null,
-    });
   }
   return achievements;
 }

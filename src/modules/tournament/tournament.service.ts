@@ -1,10 +1,17 @@
 import { Injectable } from '@nestjs/common';
+import { ListFeedResponseDto } from '../feed/dto/feed-item.dto';
 import { CreateTournamentDto } from './dto/create-tournament.dto';
+import { ListTournamentFeedQueryDto } from './dto/list-tournament-feed-query.dto';
 import { SearchTournamentsQueryDto } from './dto/search-tournaments-query.dto';
 import { TournamentDetailDto } from './dto/tournament-detail.dto';
 import { TournamentDetailWithParticipatingTeamsDto } from './dto/tournament-detail-with-participating-teams.dto';
+import { TournamentHighlightsDto } from './dto/tournament-highlights.dto';
+import { TournamentRankingsDto } from './dto/tournament-rankings.dto';
 import { CreateTournamentUseCase } from './use-cases/create-tournament.usecase';
 import { FindTournamentByIdUseCase } from './use-cases/find-tournament-by-id.usecase';
+import { GetTournamentHighlightsUseCase } from './use-cases/get-tournament-highlights.usecase';
+import { GetTournamentRankingsUseCase } from './use-cases/get-tournament-rankings.usecase';
+import { ListTournamentFeedItemsUseCase } from './use-cases/list-tournament-feed-items.usecase';
 import { SearchUpcomingTournamentsUseCase } from './use-cases/search-upcoming-tournaments.usecase';
 
 @Injectable()
@@ -13,6 +20,9 @@ export class TournamentService {
     private readonly createTournamentUseCase: CreateTournamentUseCase,
     private readonly findTournamentByIdUseCase: FindTournamentByIdUseCase,
     private readonly searchUpcomingTournamentsUseCase: SearchUpcomingTournamentsUseCase,
+    private readonly getTournamentRankingsUseCase: GetTournamentRankingsUseCase,
+    private readonly getTournamentHighlightsUseCase: GetTournamentHighlightsUseCase,
+    private readonly listTournamentFeedItemsUseCase: ListTournamentFeedItemsUseCase,
   ) {}
 
   async create(
@@ -30,5 +40,20 @@ export class TournamentService {
     query: SearchTournamentsQueryDto,
   ): Promise<TournamentDetailDto[]> {
     return this.searchUpcomingTournamentsUseCase.execute(query);
+  }
+
+  async getRankings(tournamentId: string): Promise<TournamentRankingsDto> {
+    return this.getTournamentRankingsUseCase.execute(tournamentId);
+  }
+
+  async getHighlights(tournamentId: string): Promise<TournamentHighlightsDto> {
+    return this.getTournamentHighlightsUseCase.execute(tournamentId);
+  }
+
+  async listFeed(
+    tournamentId: string,
+    query: ListTournamentFeedQueryDto,
+  ): Promise<ListFeedResponseDto> {
+    return this.listTournamentFeedItemsUseCase.execute(tournamentId, query);
   }
 }

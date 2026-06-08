@@ -1,4 +1,6 @@
 import { forwardRef, Module } from '@nestjs/common';
+import { FeedModule } from '../feed/feed.module';
+import { PostMatchModule } from '../post-match/post-match.module';
 import { MatchModule } from '../match/match.module';
 import { PlayerAchievementModule } from '../player-achievement/player-achievement.module';
 import { PlayerStatsModule } from '../player-stats/player-stats.module';
@@ -13,6 +15,8 @@ import { GetMatchPlayerStatsByMatchIdUseCase } from './use-cases/get-match-playe
   imports: [
     forwardRef(() => MatchModule),
     forwardRef(() => PlayerAchievementModule),
+    forwardRef(() => FeedModule),
+    forwardRef(() => PostMatchModule),
     TeamMembershipModule,
     PlayerStatsModule,
   ],

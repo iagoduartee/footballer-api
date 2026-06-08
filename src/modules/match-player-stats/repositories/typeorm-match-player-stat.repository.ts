@@ -2,6 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { DataSource, Repository } from 'typeorm';
 import { MatchStatus } from '../../match/enums/match-status.enum';
 import { MatchPlayerStat } from '../entities/match-player-stat.entity';
+import { TournamentHighlightPlayerRow } from '../types/tournament-highlight-player-row.type';
+import { TournamentRankingRow } from '../types/tournament-ranking-row.type';
 import { MatchPlayerStatRepository } from './match-player-stat.repository';
 
 @Injectable()
@@ -93,6 +95,286 @@ export class TypeOrmMatchPlayerStatRepository
     playerId: string,
   ): Promise<MatchPlayerStat[]> {
     return this.buildFinishedByPlayerIdWhereDidPlayQuery(playerId).getMany();
+  }
+
+  async countMvpsByCoachId(coachProfileId: string): Promise<number> {
+    return this.repository
+      .createQueryBuilder('stat')
+      .innerJoin('stat.match', 'match')
+      .innerJoin('stat.team', 'team')
+      .where('stat.is_mvp = :isMvp', { isMvp: true })
+      .andWhere('stat.did_play = :didPlay', { didPlay: true })
+      .andWhere('team.coach_id = :coachProfileId', { coachProfileId })
+      .andWhere('match.status = :status', { status: MatchStatus.FINISHED })
+      .getCount();
+  }
+
+  async findAverageSystemRatingByCoachId(
+    coachProfileId: string,
+  ): Promise<number | null> {
+    const row = await this.repository
+      .createQueryBuilder('stat')
+      .innerJoin('stat.match', 'match')
+      .innerJoin('stat.team', 'team')
+      .select('AVG(stat.system_rating)', 'average')
+      .where('stat.did_play = :didPlay', { didPlay: true })
+      .andWhere('stat.system_rating IS NOT NULL')
+      .andWhere('team.coach_id = :coachProfileId', { coachProfileId })
+      .andWhere('match.status = :status', { status: MatchStatus.FINISHED })
+      .getRawOne<{ average: string | null }>();
+    if (!row?.average) {
+      return null;
+    }
+    const average = Number(row.average);
+    if (Number.isNaN(average)) {
+      return null;
+    }
+    return Math.round(average * 10) / 10;
+  }
+
+  async findTopScorersByTournamentId(
+    tournamentId: string,
+    limit: number,
+  ): Promise<TournamentRankingRow[]> {
+    const rows = await this.repository
+      .createQueryBuilder('stat')
+      .innerJoin('stat.match', 'match')
+      .innerJoin('stat.player', 'player')
+      .innerJoin('player.user', 'playerUser')
+      .innerJoin('stat.team', 'team')
+      .select('stat.player_id', 'playerId')
+      .addSelect('playerUser.name', 'playerName')
+      .addSelect('player.position', 'position')
+      .addSelect('team.id', 'teamId')
+      .addSelect('team.name', 'teamName')
+      .addSelect('SUM(stat.goals)', 'value')
+      .where('match.tournament_id = :tournamentId', { tournamentId })
+      .andWhere('match.status = :status', { status: MatchStatus.FINISHED })
+      .andWhere('stat.did_play = :didPlay', { didPlay: true })
+      .groupBy('stat.player_id')
+      .addGroupBy('playerUser.name')
+      .addGroupBy('player.position')
+      .addGroupBy('team.id')
+      .addGroupBy('team.name')
+      .having('SUM(stat.goals) > 0')
+      .orderBy('value', 'DESC')
+      .addOrderBy('playerUser.name', 'ASC')
+      .limit(limit)
+      .getRawMany<{
+        playerId: string;
+        playerName: string;
+        position: string | null;
+        teamId: string;
+        teamName: string;
+        value: string;
+      }>();
+    return rows.map((row) => this.mapTournamentRankingRow(row));
+  }
+
+  async findTopAssistsByTournamentId(
+    tournamentId: string,
+    limit: number,
+  ): Promise<TournamentRankingRow[]> {
+    const rows = await this.repository
+      .createQueryBuilder('stat')
+      .innerJoin('stat.match', 'match')
+      .innerJoin('stat.player', 'player')
+      .innerJoin('player.user', 'playerUser')
+      .innerJoin('stat.team', 'team')
+      .select('stat.player_id', 'playerId')
+      .addSelect('playerUser.name', 'playerName')
+      .addSelect('player.position', 'position')
+      .addSelect('team.id', 'teamId')
+      .addSelect('team.name', 'teamName')
+      .addSelect('SUM(stat.assists)', 'value')
+      .where('match.tournament_id = :tournamentId', { tournamentId })
+      .andWhere('match.status = :status', { status: MatchStatus.FINISHED })
+      .andWhere('stat.did_play = :didPlay', { didPlay: true })
+      .groupBy('stat.player_id')
+      .addGroupBy('playerUser.name')
+      .addGroupBy('player.position')
+      .addGroupBy('team.id')
+      .addGroupBy('team.name')
+      .having('SUM(stat.assists) > 0')
+      .orderBy('value', 'DESC')
+      .addOrderBy('playerUser.name', 'ASC')
+      .limit(limit)
+      .getRawMany<{
+        playerId: string;
+        playerName: string;
+        position: string | null;
+        teamId: string;
+        teamName: string;
+        value: string;
+      }>();
+    return rows.map((row) => this.mapTournamentRankingRow(row));
+  }
+
+  async findTopMvpsByTournamentId(
+    tournamentId: string,
+    limit: number,
+  ): Promise<TournamentRankingRow[]> {
+    const rows = await this.repository
+      .createQueryBuilder('stat')
+      .innerJoin('stat.match', 'match')
+      .innerJoin('stat.player', 'player')
+      .innerJoin('player.user', 'playerUser')
+      .innerJoin('stat.team', 'team')
+      .select('stat.player_id', 'playerId')
+      .addSelect('playerUser.name', 'playerName')
+      .addSelect('player.position', 'position')
+      .addSelect('team.id', 'teamId')
+      .addSelect('team.name', 'teamName')
+      .addSelect('SUM(CASE WHEN stat.is_mvp THEN 1 ELSE 0 END)', 'value')
+      .where('match.tournament_id = :tournamentId', { tournamentId })
+      .andWhere('match.status = :status', { status: MatchStatus.FINISHED })
+      .andWhere('stat.did_play = :didPlay', { didPlay: true })
+      .groupBy('stat.player_id')
+      .addGroupBy('playerUser.name')
+      .addGroupBy('player.position')
+      .addGroupBy('team.id')
+      .addGroupBy('team.name')
+      .having('SUM(CASE WHEN stat.is_mvp THEN 1 ELSE 0 END) > 0')
+      .orderBy('value', 'DESC')
+      .addOrderBy('playerUser.name', 'ASC')
+      .limit(limit)
+      .getRawMany<{
+        playerId: string;
+        playerName: string;
+        position: string | null;
+        teamId: string;
+        teamName: string;
+        value: string;
+      }>();
+    return rows.map((row) => this.mapTournamentRankingRow(row));
+  }
+
+  async findTopRatingsByTournamentId(
+    tournamentId: string,
+    limit: number,
+  ): Promise<TournamentRankingRow[]> {
+    const rows = await this.repository
+      .createQueryBuilder('stat')
+      .innerJoin('stat.match', 'match')
+      .innerJoin('stat.player', 'player')
+      .innerJoin('player.user', 'playerUser')
+      .innerJoin('stat.team', 'team')
+      .select('stat.player_id', 'playerId')
+      .addSelect('playerUser.name', 'playerName')
+      .addSelect('player.position', 'position')
+      .addSelect('team.id', 'teamId')
+      .addSelect('team.name', 'teamName')
+      .addSelect('AVG(stat.system_rating)', 'value')
+      .where('match.tournament_id = :tournamentId', { tournamentId })
+      .andWhere('match.status = :status', { status: MatchStatus.FINISHED })
+      .andWhere('stat.did_play = :didPlay', { didPlay: true })
+      .andWhere('stat.system_rating IS NOT NULL')
+      .groupBy('stat.player_id')
+      .addGroupBy('playerUser.name')
+      .addGroupBy('player.position')
+      .addGroupBy('team.id')
+      .addGroupBy('team.name')
+      .orderBy('value', 'DESC')
+      .addOrderBy('playerUser.name', 'ASC')
+      .limit(limit)
+      .getRawMany<{
+        playerId: string;
+        playerName: string;
+        position: string | null;
+        teamId: string;
+        teamName: string;
+        value: string;
+      }>();
+    return rows.map((row) => ({
+      playerId: row.playerId,
+      playerName: row.playerName,
+      position: row.position,
+      teamId: row.teamId,
+      teamName: row.teamName,
+      value: Math.round(Number(row.value) * 10) / 10,
+    }));
+  }
+
+  async findLatestMvpByTournamentId(
+    tournamentId: string,
+  ): Promise<TournamentHighlightPlayerRow | null> {
+    const stat = await this.repository
+      .createQueryBuilder('stat')
+      .innerJoinAndSelect('stat.match', 'match')
+      .innerJoinAndSelect('match.teamA', 'teamA')
+      .innerJoinAndSelect('match.teamB', 'teamB')
+      .innerJoinAndSelect('stat.player', 'player')
+      .innerJoinAndSelect('player.user', 'playerUser')
+      .innerJoinAndSelect('stat.team', 'team')
+      .where('match.tournament_id = :tournamentId', { tournamentId })
+      .andWhere('match.status = :status', { status: MatchStatus.FINISHED })
+      .andWhere('stat.is_mvp = :isMvp', { isMvp: true })
+      .andWhere('stat.did_play = :didPlay', { didPlay: true })
+      .orderBy('match.matchDate', 'DESC')
+      .addOrderBy('stat.id', 'DESC')
+      .getOne();
+    if (!stat) {
+      return null;
+    }
+    return this.mapHighlightPlayerRow(stat);
+  }
+
+  async findTopPerformanceByTournamentId(
+    tournamentId: string,
+  ): Promise<TournamentHighlightPlayerRow | null> {
+    const stat = await this.repository
+      .createQueryBuilder('stat')
+      .innerJoinAndSelect('stat.match', 'match')
+      .innerJoinAndSelect('match.teamA', 'teamA')
+      .innerJoinAndSelect('match.teamB', 'teamB')
+      .innerJoinAndSelect('stat.player', 'player')
+      .innerJoinAndSelect('player.user', 'playerUser')
+      .innerJoinAndSelect('stat.team', 'team')
+      .where('match.tournament_id = :tournamentId', { tournamentId })
+      .andWhere('match.status = :status', { status: MatchStatus.FINISHED })
+      .andWhere('stat.did_play = :didPlay', { didPlay: true })
+      .andWhere('stat.system_rating IS NOT NULL')
+      .orderBy('stat.system_rating', 'DESC')
+      .addOrderBy('match.matchDate', 'DESC')
+      .addOrderBy('stat.id', 'DESC')
+      .getOne();
+    if (!stat || stat.systemRating === null) {
+      return null;
+    }
+    return this.mapHighlightPlayerRow(stat);
+  }
+
+  private mapTournamentRankingRow(row: {
+    playerId: string;
+    playerName: string;
+    position: string | null;
+    teamId: string;
+    teamName: string;
+    value: string;
+  }): TournamentRankingRow {
+    return {
+      playerId: row.playerId,
+      playerName: row.playerName,
+      position: row.position,
+      teamId: row.teamId,
+      teamName: row.teamName,
+      value: Number(row.value),
+    };
+  }
+
+  private mapHighlightPlayerRow(stat: MatchPlayerStat): TournamentHighlightPlayerRow {
+    const match = stat.match;
+    const scoreA = match.teamAScore ?? 0;
+    const scoreB = match.teamBScore ?? 0;
+    return {
+      playerId: stat.player.id,
+      playerName: stat.player.user.name,
+      teamId: stat.team.id,
+      teamName: stat.team.name,
+      rating: stat.systemRating ?? 0,
+      matchLabel: `${match.teamA.name} ${scoreA}–${scoreB} ${match.teamB.name}`,
+      occurredAt: match.matchDate ?? stat.createdAt,
+    };
   }
 
   private buildFinishedByPlayerIdWhereDidPlayQuery(playerId: string) {

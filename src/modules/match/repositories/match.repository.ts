@@ -16,4 +16,5 @@ export abstract class MatchRepository {
   abstract countByTournamentIds(
     tournamentIds: string[],
   ): Promise<Map<string, number>>;
+  abstract findFinishedByCoachId(coachProfileId: string): Promise<Match[]>;
 }

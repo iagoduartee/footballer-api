@@ -12,7 +12,9 @@ import { Team } from '../../team/entities/team.entity';
 import { MatchPlayerStatValueInput } from '../dto/match-player-stat-value.input';
 import { MatchPlayerStat } from '../entities/match-player-stat.entity';
 import { MatchPlayerStatRepository } from '../repositories/match-player-stat.repository';
+import { GenerateFeedEventsForFinishedMatchUseCase } from '../../feed/use-cases/generate-feed-events-for-finished-match.usecase';
 import { CreatePlayerAchievementsForFinishedMatchUseCase } from '../../player-achievement/use-cases/create-player-achievements-for-finished-match.usecase';
+import { CreatePostMatchExperiencesForFinishedMatchUseCase } from '../../post-match/use-cases/create-post-match-experiences-for-finished-match.usecase';
 import { UpdatePlayerStatsFromFinishedMatchUseCase } from '../../player-stats/use-cases/update-player-stats-from-finished-match.usecase';
 import { computeSystemRating } from '../utils/compute-system-rating';
 
@@ -24,6 +26,8 @@ export class CreateMatchPlayerStatsForFinishedMatchUseCase {
     private readonly teamMembershipRepository: TeamMembershipRepository,
     private readonly createPlayerAchievementsForFinishedMatchUseCase: CreatePlayerAchievementsForFinishedMatchUseCase,
     private readonly updatePlayerStatsFromFinishedMatchUseCase: UpdatePlayerStatsFromFinishedMatchUseCase,
+    private readonly generateFeedEventsForFinishedMatchUseCase: GenerateFeedEventsForFinishedMatchUseCase,
+    private readonly createPostMatchExperiencesForFinishedMatchUseCase: CreatePostMatchExperiencesForFinishedMatchUseCase,
   ) {}
 
   async execute(
@@ -85,9 +89,11 @@ export class CreateMatchPlayerStatsForFinishedMatchUseCase {
         ? await this.matchPlayerStatRepository.saveMany(existingStatsToSave)
         : [];
     await this.createPlayerAchievementsForFinishedMatchUseCase.execute(matchId);
+    await this.createPostMatchExperiencesForFinishedMatchUseCase.execute(matchId);
     if (createdStats.length > 0) {
       await this.updatePlayerStatsFromFinishedMatchUseCase.execute(createdStats);
     }
+    await this.generateFeedEventsForFinishedMatchUseCase.execute(matchId);
     return [...savedExistingStats, ...createdStats];
   }
 

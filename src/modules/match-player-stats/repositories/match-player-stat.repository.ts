@@ -1,4 +1,6 @@
 import { MatchPlayerStat } from '../entities/match-player-stat.entity';
+import { TournamentHighlightPlayerRow } from '../types/tournament-highlight-player-row.type';
+import { TournamentRankingRow } from '../types/tournament-ranking-row.type';
 
 export abstract class MatchPlayerStatRepository {
   abstract create(stat: MatchPlayerStat): Promise<MatchPlayerStat>;
@@ -22,4 +24,30 @@ export abstract class MatchPlayerStatRepository {
   abstract findFinishedByPlayerIdWhereDidPlay(
     playerId: string,
   ): Promise<MatchPlayerStat[]>;
+  abstract countMvpsByCoachId(coachProfileId: string): Promise<number>;
+  abstract findAverageSystemRatingByCoachId(
+    coachProfileId: string,
+  ): Promise<number | null>;
+  abstract findTopScorersByTournamentId(
+    tournamentId: string,
+    limit: number,
+  ): Promise<TournamentRankingRow[]>;
+  abstract findTopAssistsByTournamentId(
+    tournamentId: string,
+    limit: number,
+  ): Promise<TournamentRankingRow[]>;
+  abstract findTopMvpsByTournamentId(
+    tournamentId: string,
+    limit: number,
+  ): Promise<TournamentRankingRow[]>;
+  abstract findTopRatingsByTournamentId(
+    tournamentId: string,
+    limit: number,
+  ): Promise<TournamentRankingRow[]>;
+  abstract findLatestMvpByTournamentId(
+    tournamentId: string,
+  ): Promise<TournamentHighlightPlayerRow | null>;
+  abstract findTopPerformanceByTournamentId(
+    tournamentId: string,
+  ): Promise<TournamentHighlightPlayerRow | null>;
 }

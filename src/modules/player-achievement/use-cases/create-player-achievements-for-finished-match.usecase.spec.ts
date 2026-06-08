@@ -103,7 +103,7 @@ describe('CreatePlayerAchievementsForFinishedMatchUseCase', () => {
           achievementType: PlayerAchievementType.ELITE_PERFORMANCE,
         }),
         expect.objectContaining({
-          achievementType: PlayerAchievementType.MATCH_TOP_SCORER,
+          achievementType: PlayerAchievementType.MATCH_GOALS,
           value: 2,
         }),
         expect.objectContaining({
