@@ -12,6 +12,7 @@ import { FeedEventPriority } from '../enums/feed-event-priority.enum';
 import { FeedEventType } from '../enums/feed-event-type.enum';
 import { buildFeedSourceKey } from './build-feed-source-key';
 import { resolveFeedPlayerName } from './resolve-feed-player-name';
+import { resolveMatchFeedOccurredAt } from './resolve-match-feed-occurred-at';
 
 export type BuildFeedItemsInput = {
   match: Match;
@@ -38,7 +39,7 @@ export function buildFeedItemsForFinishedMatch(
 }
 
 function resolveOccurredAt(match: Match): Date {
-  return match.matchDate ?? new Date();
+  return resolveMatchFeedOccurredAt(match);
 }
 
 function buildMatchResultItem(match: Match, occurredAt: Date): FeedItem {
@@ -110,6 +111,9 @@ function buildFeedAchievementItems(
   const nameByPlayerId = new Map(
     playedStats.map((stat) => [stat.player.id, resolveFeedPlayerName(stat.player)]),
   );
+  const teamNameByPlayerId = new Map(
+    playedStats.map((stat) => [stat.player.id, stat.team.name]),
+  );
   const bestAchievementByPlayerId = new Map<string, PlayerAchievement>();
   for (const achievement of achievements) {
     if (
@@ -147,6 +151,11 @@ function buildFeedAchievementItems(
       value: achievement.value,
       tournamentId: match.tournament.id,
       tournamentName: match.tournament.name,
+      teamName: teamNameByPlayerId.get(achievement.player.id) ?? null,
+      teamAName: match.teamA.name,
+      teamBName: match.teamB.name,
+      teamAScore: match.teamAScore,
+      teamBScore: match.teamBScore,
     };
     return item;
   });

@@ -50,6 +50,13 @@ describe('buildFeedItemsForFinishedMatch', () => {
     expect(achievementItems[0].payload.achievementType).toBe(
       PlayerAchievementType.HAT_TRICK,
     );
+    expect(achievementItems[0].payload).toMatchObject({
+      teamAName: 'Team A',
+      teamBName: 'Team B',
+      teamAScore: 3,
+      teamBScore: 0,
+      tournamentName: 'Copa',
+    });
   });
 
   it('includes match score context in mvp payload', () => {

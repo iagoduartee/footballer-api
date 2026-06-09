@@ -17,7 +17,13 @@ export function resolveFeedListEventTypes(
     return [FeedEventType.ACHIEVEMENT_UNLOCKED];
   }
   if (category === FeedListCategory.TOURNAMENTS) {
-    return [FeedEventType.MATCH_RESULT];
+    return [
+      FeedEventType.MATCH_RESULT,
+      FeedEventType.TOURNAMENT_CHAMPION,
+      FeedEventType.TOURNAMENT_BEST_PLAYER,
+      FeedEventType.TOURNAMENT_TOP_SCORER,
+      FeedEventType.TOURNAMENT_TOP_ASSIST,
+    ];
   }
   return null;
 }

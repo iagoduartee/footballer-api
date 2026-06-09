@@ -92,10 +92,14 @@ export class TypeOrmFeedItemRepository implements FeedItemRepository {
       .leftJoinAndSelect('player.user', 'playerUser')
       .leftJoinAndSelect('item.team', 'team')
       .leftJoinAndSelect('item.match', 'match')
-      .innerJoin('match.tournament', 'tournament')
-      .where('tournament.id = :tournamentId', {
-        tournamentId: input.tournamentId,
-      })
+      .leftJoin('match.tournament', 'matchTournament')
+      .where(
+        `(matchTournament.id = :tournamentId OR (item.event_type = :championEvent AND item.payload->>'tournamentId' = CAST(:tournamentId AS text)))`,
+        {
+          tournamentId: input.tournamentId,
+          championEvent: FeedEventType.TOURNAMENT_CHAMPION,
+        },
+      )
       .orderBy('item.occurredAt', 'DESC')
       .addOrderBy('item.id', 'DESC')
       .take(input.limit);
