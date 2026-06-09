@@ -134,4 +134,51 @@ export class TypeOrmMatchRepository implements MatchRepository {
     }
     return counts;
   }
+
+  async countByTournamentIdAndStatus(
+    tournamentId: string,
+    status: MatchStatus,
+  ): Promise<number> {
+    return this.repository.count({
+      where: {
+        tournament: { id: tournamentId },
+        status,
+      },
+    });
+  }
+
+  async countUnresolvedByTournamentId(tournamentId: string): Promise<number> {
+    return this.repository
+      .createQueryBuilder('match')
+      .where('match.tournament_id = :tournamentId', { tournamentId })
+      .andWhere(
+        `(match.status IS NULL OR match.status NOT IN (:...resolvedStatuses))
+         AND NOT (
+           match.team_a_score IS NOT NULL
+           AND match.team_b_score IS NOT NULL
+           AND (match.status IS NULL OR match.status = :createdStatus)
+         )`,
+        {
+          resolvedStatuses: [MatchStatus.FINISHED, MatchStatus.CANCELLED],
+          createdStatus: MatchStatus.CREATED,
+        },
+      )
+      .getCount();
+  }
+
+  async cancelUnresolvedByTournamentId(tournamentId: string): Promise<number> {
+    const result = await this.repository
+      .createQueryBuilder()
+      .update(Match)
+      .set({ status: MatchStatus.CANCELLED })
+      .where('tournament_id = :tournamentId', { tournamentId })
+      .andWhere(
+        `(status IS NULL OR status NOT IN (:...resolvedStatuses))`,
+        {
+          resolvedStatuses: [MatchStatus.FINISHED, MatchStatus.CANCELLED],
+        },
+      )
+      .execute();
+    return result.affected ?? 0;
+  }
 }

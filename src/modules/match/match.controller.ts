@@ -55,6 +55,15 @@ export class MatchController {
     return this.matchService.finalizeAsOrganizer(userId, matchId, body);
   }
 
+  @Post('organizer/:matchId/cancel')
+  @UseGuards(JwtAuthGuard)
+  async cancelAsOrganizer(
+    @CurrentUserId() userId: string,
+    @Param('matchId', ParseUUIDPipe) matchId: string,
+  ): Promise<MatchDetailDto> {
+    return this.matchService.cancelAsOrganizer(userId, matchId);
+  }
+
   @Get(':id/detail')
   @UseGuards(OptionalJwtAuthGuard)
   async getPageDetail(

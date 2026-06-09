@@ -2,4 +2,5 @@
 export enum MatchStatus {
   CREATED = 'CREATED',
   FINISHED = 'FINISHED',
+  CANCELLED = 'CANCELLED',
 }

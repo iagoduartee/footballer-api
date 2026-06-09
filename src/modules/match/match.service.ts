@@ -4,6 +4,7 @@ import { FinalizeMatchAsOrganizerDto } from './dto/finalize-match-as-organizer.d
 import { MatchFinalizationContextDto } from './dto/match-finalization-context.dto';
 import { MatchDetailDto } from './dto/match-detail.dto';
 import { MatchPageDetailDto } from './dto/match-page-detail.dto';
+import { CancelMatchAsOrganizerUseCase } from './use-cases/cancel-match-as-organizer.usecase';
 import { CreateTournamentMatchAsOrganizerUseCase } from './use-cases/create-tournament-match-as-organizer.usecase';
 import { FinalizeMatchAsOrganizerUseCase } from './use-cases/finalize-match-as-organizer.usecase';
 import { FindMatchByIdUseCase } from './use-cases/find-match-by-id.usecase';
@@ -17,6 +18,7 @@ export class MatchService {
     private readonly createTournamentMatchAsOrganizerUseCase: CreateTournamentMatchAsOrganizerUseCase,
     private readonly getMatchFinalizationContextAsOrganizerUseCase: GetMatchFinalizationContextAsOrganizerUseCase,
     private readonly finalizeMatchAsOrganizerUseCase: FinalizeMatchAsOrganizerUseCase,
+    private readonly cancelMatchAsOrganizerUseCase: CancelMatchAsOrganizerUseCase,
     private readonly getMatchPageDetailUseCase: GetMatchPageDetailUseCase,
   ) {}
 
@@ -63,5 +65,9 @@ export class MatchService {
       matchId,
       input,
     );
+  }
+
+  async cancelAsOrganizer(userId: string, matchId: string): Promise<MatchDetailDto> {
+    return this.cancelMatchAsOrganizerUseCase.executeByUserId(userId, matchId);
   }
 }

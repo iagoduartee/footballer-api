@@ -1,4 +1,5 @@
 import { Match } from '../entities/match.entity';
+import { MatchStatus } from '../enums/match-status.enum';
 
 export abstract class MatchRepository {
   abstract create(match: Match): Promise<Match>;
@@ -16,5 +17,11 @@ export abstract class MatchRepository {
   abstract countByTournamentIds(
     tournamentIds: string[],
   ): Promise<Map<string, number>>;
+  abstract countByTournamentIdAndStatus(
+    tournamentId: string,
+    status: MatchStatus,
+  ): Promise<number>;
+  abstract countUnresolvedByTournamentId(tournamentId: string): Promise<number>;
+  abstract cancelUnresolvedByTournamentId(tournamentId: string): Promise<number>;
   abstract findFinishedByCoachId(coachProfileId: string): Promise<Match[]>;
 }

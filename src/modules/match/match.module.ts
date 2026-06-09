@@ -14,6 +14,7 @@ import { MatchController } from './match.controller';
 import { MatchService } from './match.service';
 import { MatchRepository } from './repositories/match.repository';
 import { TypeOrmMatchRepository } from './repositories/typeorm-match.repository';
+import { CancelMatchAsOrganizerUseCase } from './use-cases/cancel-match-as-organizer.usecase';
 import { CreateTournamentMatchAsOrganizerUseCase } from './use-cases/create-tournament-match-as-organizer.usecase';
 import { FinalizeMatchAsOrganizerUseCase } from './use-cases/finalize-match-as-organizer.usecase';
 import { FindMatchByIdUseCase } from './use-cases/find-match-by-id.usecase';
@@ -42,6 +43,7 @@ import { GetMatchPageDetailUseCase } from './use-cases/get-match-page-detail.use
     GetMatchFinalizationContextAsOrganizerUseCase,
     GetMatchPageDetailUseCase,
     FinalizeMatchAsOrganizerUseCase,
+    CancelMatchAsOrganizerUseCase,
     {
       provide: MatchRepository,
       useClass: TypeOrmMatchRepository,
