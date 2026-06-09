@@ -27,6 +27,12 @@ export class UpdatePlayerStatsFromFinishedMatchUseCase {
     if (stat.systemRating !== null) {
       playerStats.ratingSum += stat.systemRating;
       playerStats.ratingCount += 1;
+      if (
+        playerStats.bestRating == null ||
+        stat.systemRating > playerStats.bestRating
+      ) {
+        playerStats.bestRating = stat.systemRating;
+      }
     }
     playerStats.averageRating = computeAverageRating(
       playerStats.ratingSum,
@@ -46,6 +52,7 @@ export class UpdatePlayerStatsFromFinishedMatchUseCase {
     playerStats.ratingSum = 0;
     playerStats.ratingCount = 0;
     playerStats.averageRating = null;
+    playerStats.bestRating = null;
     playerStats.scoutingScore = null;
     playerStats.lastUpdatedAt = null;
     return playerStats;

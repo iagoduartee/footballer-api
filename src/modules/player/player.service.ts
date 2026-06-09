@@ -13,6 +13,9 @@ import { FindPlayerProfileByUserIdUseCase } from './use-cases/find-player-profil
 import { GetPlayerHomeUseCase } from './use-cases/get-player-home.usecase';
 import { GetMyPlayerProfileUseCase } from './use-cases/get-my-player-profile.usecase';
 import { GetPublicPlayerProfileUseCase } from './use-cases/get-public-player-profile.usecase';
+import { ListPlayerMatchHistoryQueryDto } from './dto/list-player-match-history-query.dto';
+import { ListPlayerMatchHistoryResponseDto } from './dto/list-player-match-history-response.dto';
+import { ListPlayerMatchHistoryUseCase } from './use-cases/list-player-match-history.usecase';
 import { SearchPlayerProfilesByNameUseCase } from './use-cases/search-player-profiles-by-name.usecase';
 
 @Injectable()
@@ -25,6 +28,7 @@ export class PlayerService {
     private readonly getPublicPlayerProfileUseCase: GetPublicPlayerProfileUseCase,
     private readonly searchPlayerProfilesByNameUseCase: SearchPlayerProfilesByNameUseCase,
     private readonly discoverPlayerProfilesUseCase: DiscoverPlayerProfilesUseCase,
+    private readonly listPlayerMatchHistoryUseCase: ListPlayerMatchHistoryUseCase,
   ) {}
 
   async createPlayerProfile(
@@ -78,6 +82,20 @@ export class PlayerService {
     query: DiscoverPlayerProfilesQueryDto,
   ): Promise<DiscoverPlayersResponseDto> {
     return this.discoverPlayerProfilesUseCase.execute(query);
+  }
+
+  async listMyPlayerMatchHistory(
+    userId: string,
+    query: ListPlayerMatchHistoryQueryDto,
+  ): Promise<ListPlayerMatchHistoryResponseDto> {
+    return this.listPlayerMatchHistoryUseCase.executeByUserId(userId, query);
+  }
+
+  async listPublicPlayerMatchHistory(
+    playerProfileId: string,
+    query: ListPlayerMatchHistoryQueryDto,
+  ): Promise<ListPlayerMatchHistoryResponseDto> {
+    return this.listPlayerMatchHistoryUseCase.execute(playerProfileId, query);
   }
 }
 

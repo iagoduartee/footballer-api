@@ -10,11 +10,13 @@ export function mapPlayerStatsToProfileStatsDto(
     dto.totalGoals = 0;
     dto.totalAssists = 0;
     dto.averageRating = null;
+    dto.bestRating = null;
     return dto;
   }
   dto.matchesPlayed = stats.matchesPlayed;
   dto.totalGoals = stats.totalGoals;
   dto.totalAssists = stats.totalAssists;
   dto.averageRating = stats.averageRating;
+  dto.bestRating = stats.bestRating;
   return dto;
 }

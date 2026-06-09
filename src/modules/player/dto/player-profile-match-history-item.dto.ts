@@ -13,5 +13,6 @@ export class PlayerProfileMatchHistoryItemDto {
   opponentScore: number;
   goals: number;
   assists: number;
+  isMvp: boolean;
   systemRating?: number;
 }

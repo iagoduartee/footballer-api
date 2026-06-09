@@ -3,4 +3,5 @@ export class PlayerProfileStatsDto {
   totalGoals: number;
   totalAssists: number;
   averageRating: number | null;
+  bestRating: number | null;
 }

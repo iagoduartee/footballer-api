@@ -3,11 +3,13 @@ import { PlayerProfileMatchHistoryItemDto } from './player-profile-match-history
 import { PlayerProfileDetailDto } from './player-profile-detail.dto';
 import { PlayerProfileStatsDto } from './player-profile-stats.dto';
 import { PlayerPublicProfileAchievementTotalDto } from './player-public-profile-achievement-total.dto';
+import { PlayerTournamentAwardDto } from './player-tournament-award.dto';
 
 export class PlayerMeProfileDto {
   player: PlayerProfileDetailDto;
   team: TeamSummaryDto | null;
   stats: PlayerProfileStatsDto;
-  matchHistory: PlayerProfileMatchHistoryItemDto[];
+  recentMatches: PlayerProfileMatchHistoryItemDto[];
   achievementTotals: PlayerPublicProfileAchievementTotalDto[];
+  tournamentAwards: PlayerTournamentAwardDto[];
 }

@@ -47,6 +47,14 @@ export class PlayerStats {
   averageRating: number | null;
 
   @Column({
+    name: 'best_rating',
+    type: 'numeric',
+    nullable: true,
+    transformer: numericColumnTransformer,
+  })
+  bestRating: number | null;
+
+  @Column({
     name: 'scouting_score',
     type: 'numeric',
     nullable: true,

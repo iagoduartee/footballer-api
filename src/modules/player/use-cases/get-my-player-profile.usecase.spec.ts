@@ -10,6 +10,7 @@ import { Tournament } from '../../tournament/entities/tournament.entity';
 import { BrazilianState } from '../../tournament/enums/brazilian-state.enum';
 import { PlayerHomeMatchResult } from '../enums/player-home-match-result.enum';
 import { PlayerProfileRepository } from '../repositories/player-profile.repository';
+import { GetPlayerTournamentAwardsUseCase } from '../../tournament/use-cases/get-player-tournament-awards.usecase';
 import { GetMyPlayerProfileUseCase } from './get-my-player-profile.usecase';
 import { GetPlayerAchievementTotalsUseCase } from './get-player-achievement-totals.usecase';
 
@@ -36,7 +37,7 @@ describe('GetMyPlayerProfileUseCase', () => {
     playerStatsRepositoryMock as unknown as PlayerStatsRepository;
 
   const matchPlayerStatRepositoryMock = {
-    findFinishedByPlayerIdWhereDidPlay: jest.fn(),
+    findRecentFinishedByPlayerIdWhereDidPlay: jest.fn(),
   };
   const matchPlayerStatRepository =
     matchPlayerStatRepositoryMock as unknown as MatchPlayerStatRepository;
@@ -46,6 +47,12 @@ describe('GetMyPlayerProfileUseCase', () => {
   };
   const getPlayerAchievementTotalsUseCase =
     getPlayerAchievementTotalsUseCaseMock as unknown as GetPlayerAchievementTotalsUseCase;
+
+  const getPlayerTournamentAwardsUseCaseMock = {
+    execute: jest.fn(),
+  };
+  const getPlayerTournamentAwardsUseCase =
+    getPlayerTournamentAwardsUseCaseMock as unknown as GetPlayerTournamentAwardsUseCase;
 
   const basePlayerProfile = {
     id: 'player-id',
@@ -74,11 +81,13 @@ describe('GetMyPlayerProfileUseCase', () => {
       playerStatsRepository,
       matchPlayerStatRepository,
       getPlayerAchievementTotalsUseCase,
+      getPlayerTournamentAwardsUseCase,
     );
     getPlayerAchievementTotalsUseCaseMock.execute.mockResolvedValue([]);
+    getPlayerTournamentAwardsUseCaseMock.execute.mockResolvedValue([]);
     teamMembershipRepositoryMock.findActiveByPlayerId.mockResolvedValue(null);
     playerStatsRepositoryMock.findByPlayerId.mockResolvedValue(null);
-    matchPlayerStatRepositoryMock.findFinishedByPlayerIdWhereDidPlay.mockResolvedValue(
+    matchPlayerStatRepositoryMock.findRecentFinishedByPlayerIdWhereDidPlay.mockResolvedValue(
       [],
     );
   });
@@ -153,6 +162,7 @@ describe('GetMyPlayerProfileUseCase', () => {
       totalGoals: 0,
       totalAssists: 0,
       averageRating: null,
+      bestRating: null,
     });
   });
 
@@ -164,6 +174,7 @@ describe('GetMyPlayerProfileUseCase', () => {
       totalGoals: 8,
       totalAssists: 5,
       averageRating: 7.8,
+      bestRating: 9.1,
     });
 
     const result = await useCase.execute('player-id');
@@ -173,22 +184,23 @@ describe('GetMyPlayerProfileUseCase', () => {
       totalGoals: 8,
       totalAssists: 5,
       averageRating: 7.8,
+      bestRating: 9.1,
     });
   });
 
-  it('returns full match history mapped from finished match player stats', async () => {
+  it('returns recent matches mapped from finished match player stats', async () => {
     playerProfileRepositoryMock.findById.mockResolvedValue(basePlayerProfile);
-    matchPlayerStatRepositoryMock.findFinishedByPlayerIdWhereDidPlay.mockResolvedValue(
+    matchPlayerStatRepositoryMock.findRecentFinishedByPlayerIdWhereDidPlay.mockResolvedValue(
       [createMatchPlayerStat()],
     );
 
     const result = await useCase.execute('player-id');
 
     expect(
-      matchPlayerStatRepositoryMock.findFinishedByPlayerIdWhereDidPlay,
-    ).toHaveBeenCalledWith('player-id');
-    expect(result.matchHistory).toHaveLength(1);
-    expect(result.matchHistory[0]).toEqual(
+      matchPlayerStatRepositoryMock.findRecentFinishedByPlayerIdWhereDidPlay,
+    ).toHaveBeenCalledWith('player-id', 15);
+    expect(result.recentMatches).toHaveLength(1);
+    expect(result.recentMatches[0]).toEqual(
       expect.objectContaining({
         matchId: 'match-id',
         matchDate: '2025-03-15T18:00:00.000Z',
@@ -199,6 +211,7 @@ describe('GetMyPlayerProfileUseCase', () => {
         opponentScore: 1,
         goals: 2,
         assists: 1,
+        isMvp: false,
         systemRating: 8.9,
       }),
     );
@@ -220,6 +233,7 @@ function createMatchPlayerStat(): MatchPlayerStat {
   stat.team = { id: 'team-a-id', name: 'Home FC' } as Team;
   stat.goals = 2;
   stat.assists = 1;
+  stat.isMvp = false;
   stat.systemRating = 8.9;
   return stat;
 }

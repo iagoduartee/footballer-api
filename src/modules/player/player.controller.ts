@@ -22,6 +22,8 @@ import { PlayerProfileDetailDto } from './dto/player-profile-detail.dto';
 import { DiscoverPlayerProfilesQueryDto } from './dto/discover-player-profiles-query.dto';
 import { DiscoverPlayersResponseDto } from './dto/discover-players-response.dto';
 import { PlayerProfileSearchResultDto } from './dto/player-profile-search-result.dto';
+import { ListPlayerMatchHistoryQueryDto } from './dto/list-player-match-history-query.dto';
+import { ListPlayerMatchHistoryResponseDto } from './dto/list-player-match-history-response.dto';
 import { SearchPlayerProfilesQueryDto } from './dto/search-player-profiles-query.dto';
 import { PlayerService } from './player.service';
 
@@ -54,6 +56,15 @@ export class PlayerController {
     return this.playerService.getMyPlayerProfileByUserId(userId);
   }
 
+  @Get('me/match-history')
+  @UseGuards(JwtAuthGuard)
+  async listMyPlayerMatchHistory(
+    @CurrentUserId() userId: string,
+    @Query() query: ListPlayerMatchHistoryQueryDto,
+  ): Promise<ListPlayerMatchHistoryResponseDto> {
+    return this.playerService.listMyPlayerMatchHistory(userId, query);
+  }
+
   @Get('discover')
   @UseGuards(JwtAuthGuard)
   @UseInterceptors(NormalizeBracketQueryInterceptor)
@@ -75,6 +86,14 @@ export class PlayerController {
     @Param('userId', ParseUUIDPipe) userId: string,
   ): Promise<PlayerProfileDetailDto> {
     return this.playerService.findPlayerProfileByUserId(userId);
+  }
+
+  @Get('profiles/:playerId/match-history')
+  async listPublicPlayerMatchHistory(
+    @Param('playerId', ParseUUIDPipe) playerId: string,
+    @Query() query: ListPlayerMatchHistoryQueryDto,
+  ): Promise<ListPlayerMatchHistoryResponseDto> {
+    return this.playerService.listPublicPlayerMatchHistory(playerId, query);
   }
 
   @Get('profiles/:playerId/public')

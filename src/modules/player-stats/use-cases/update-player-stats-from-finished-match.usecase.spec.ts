@@ -55,7 +55,29 @@ describe('UpdatePlayerStatsFromFinishedMatchUseCase', () => {
         ratingSum: 8.9,
         ratingCount: 1,
         averageRating: 8.9,
+        bestRating: 8.9,
         lastUpdatedAt: expect.any(Date),
+      }),
+    );
+  });
+
+  it('updates best rating when a higher system rating is recorded', async () => {
+    const existingStats = createPlayerStats({
+      playerId: 'player-1',
+      bestRating: 8.2,
+    });
+    playerStatsRepositoryMock.findByPlayerId.mockResolvedValue(existingStats);
+    const inputStat = createMatchPlayerStat({
+      playerId: 'player-1',
+      didPlay: true,
+      systemRating: 9.4,
+    });
+
+    await useCase.execute([inputStat]);
+
+    expect(playerStatsRepositoryMock.save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        bestRating: 9.4,
       }),
     );
   });
@@ -148,6 +170,7 @@ function createPlayerStats(
   stats.ratingSum = overrides.ratingSum ?? 0;
   stats.ratingCount = overrides.ratingCount ?? 0;
   stats.averageRating = overrides.averageRating ?? null;
+  stats.bestRating = overrides.bestRating ?? null;
   stats.scoutingScore = overrides.scoutingScore ?? null;
   stats.lastUpdatedAt = overrides.lastUpdatedAt ?? null;
   return stats;

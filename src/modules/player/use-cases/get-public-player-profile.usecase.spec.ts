@@ -12,6 +12,7 @@ import { PlayerHomeMatchResult } from '../enums/player-home-match-result.enum';
 import { PlayerProfileRepository } from '../repositories/player-profile.repository';
 import { GetCoachEvaluationAveragesForPlayerUseCase } from './get-coach-evaluation-averages-for-player.usecase';
 import { GetPlayerAchievementTotalsUseCase } from './get-player-achievement-totals.usecase';
+import { GetPlayerTournamentAwardsUseCase } from '../../tournament/use-cases/get-player-tournament-awards.usecase';
 import { GetPublicPlayerProfileUseCase } from './get-public-player-profile.usecase';
 
 describe('GetPublicPlayerProfileUseCase', () => {
@@ -36,7 +37,7 @@ describe('GetPublicPlayerProfileUseCase', () => {
     playerStatsRepositoryMock as unknown as PlayerStatsRepository;
 
   const matchPlayerStatRepositoryMock = {
-    findFinishedByPlayerIdWhereDidPlay: jest.fn(),
+    findRecentFinishedByPlayerIdWhereDidPlay: jest.fn(),
   };
   const matchPlayerStatRepository =
     matchPlayerStatRepositoryMock as unknown as MatchPlayerStatRepository;
@@ -52,6 +53,12 @@ describe('GetPublicPlayerProfileUseCase', () => {
   };
   const getPlayerAchievementTotalsUseCase =
     getPlayerAchievementTotalsUseCaseMock as unknown as GetPlayerAchievementTotalsUseCase;
+
+  const getPlayerTournamentAwardsUseCaseMock = {
+    execute: jest.fn(),
+  };
+  const getPlayerTournamentAwardsUseCase =
+    getPlayerTournamentAwardsUseCaseMock as unknown as GetPlayerTournamentAwardsUseCase;
 
   const basePlayerProfile = {
     id: 'player-id',
@@ -81,12 +88,14 @@ describe('GetPublicPlayerProfileUseCase', () => {
       matchPlayerStatRepository,
       getCoachEvaluationAveragesForPlayerUseCase,
       getPlayerAchievementTotalsUseCase,
+      getPlayerTournamentAwardsUseCase,
     );
     getCoachEvaluationAveragesForPlayerUseCaseMock.execute.mockResolvedValue(null);
     getPlayerAchievementTotalsUseCaseMock.execute.mockResolvedValue([]);
+    getPlayerTournamentAwardsUseCaseMock.execute.mockResolvedValue([]);
     teamMembershipRepositoryMock.findActiveByPlayerId.mockResolvedValue(null);
     playerStatsRepositoryMock.findByPlayerId.mockResolvedValue(null);
-    matchPlayerStatRepositoryMock.findFinishedByPlayerIdWhereDidPlay.mockResolvedValue(
+    matchPlayerStatRepositoryMock.findRecentFinishedByPlayerIdWhereDidPlay.mockResolvedValue(
       [],
     );
   });
@@ -110,8 +119,9 @@ describe('GetPublicPlayerProfileUseCase', () => {
       totalGoals: 0,
       totalAssists: 0,
       averageRating: null,
+      bestRating: null,
     });
-    expect(result.matchHistory).toEqual([]);
+    expect(result.recentMatches).toEqual([]);
     expect(result.coachEvaluationAverages).toBeNull();
     expect(result.achievementTotals).toEqual([]);
   });
@@ -175,7 +185,7 @@ describe('GetPublicPlayerProfileUseCase', () => {
       totalAssists: 2,
       averageRating: 7.5,
     });
-    matchPlayerStatRepositoryMock.findFinishedByPlayerIdWhereDidPlay.mockResolvedValue(
+    matchPlayerStatRepositoryMock.findRecentFinishedByPlayerIdWhereDidPlay.mockResolvedValue(
       [createMatchPlayerStat()],
     );
 
@@ -187,7 +197,7 @@ describe('GetPublicPlayerProfileUseCase', () => {
       coach: { id: 'coach-1', name: 'Coach Name' },
     });
     expect(result.stats.averageRating).toBe(7.5);
-    expect(result.matchHistory[0]).toEqual(
+    expect(result.recentMatches[0]).toEqual(
       expect.objectContaining({
         matchId: 'match-id',
         result: PlayerHomeMatchResult.WIN,
@@ -213,6 +223,7 @@ function createMatchPlayerStat(): MatchPlayerStat {
   stat.team = { id: 'team-a-id', name: 'Home FC' } as Team;
   stat.goals = 2;
   stat.assists = 1;
+  stat.isMvp = false;
   stat.systemRating = 8.9;
   return stat;
 }

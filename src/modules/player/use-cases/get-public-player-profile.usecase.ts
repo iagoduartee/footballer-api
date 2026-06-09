@@ -7,6 +7,7 @@ import { buildPlayerProfileView } from '../mappers/build-player-profile-view';
 import { PlayerProfileRepository } from '../repositories/player-profile.repository';
 import { GetCoachEvaluationAveragesForPlayerUseCase } from './get-coach-evaluation-averages-for-player.usecase';
 import { GetPlayerAchievementTotalsUseCase } from './get-player-achievement-totals.usecase';
+import { GetPlayerTournamentAwardsUseCase } from '../../tournament/use-cases/get-player-tournament-awards.usecase';
 
 @Injectable()
 export class GetPublicPlayerProfileUseCase {
@@ -17,6 +18,7 @@ export class GetPublicPlayerProfileUseCase {
     private readonly matchPlayerStatRepository: MatchPlayerStatRepository,
     private readonly getCoachEvaluationAveragesForPlayerUseCase: GetCoachEvaluationAveragesForPlayerUseCase,
     private readonly getPlayerAchievementTotalsUseCase: GetPlayerAchievementTotalsUseCase,
+    private readonly getPlayerTournamentAwardsUseCase: GetPlayerTournamentAwardsUseCase,
   ) {}
 
   async execute(
@@ -32,20 +34,23 @@ export class GetPublicPlayerProfileUseCase {
       playerStatsRepository: this.playerStatsRepository,
       matchPlayerStatRepository: this.matchPlayerStatRepository,
     });
-    const [coachEvaluationAverages, achievementTotals] = await Promise.all([
-      this.getCoachEvaluationAveragesForPlayerUseCase.execute(
-        viewerUserId,
-        playerProfileId,
-      ),
-      this.getPlayerAchievementTotalsUseCase.execute(playerProfileId),
-    ]);
+    const [coachEvaluationAverages, achievementTotals, tournamentAwards] =
+      await Promise.all([
+        this.getCoachEvaluationAveragesForPlayerUseCase.execute(
+          viewerUserId,
+          playerProfileId,
+        ),
+        this.getPlayerAchievementTotalsUseCase.execute(playerProfileId),
+        this.getPlayerTournamentAwardsUseCase.execute(playerProfileId),
+      ]);
     const dto = new PlayerPublicProfileDto();
     dto.player = view.player;
     dto.team = view.team;
     dto.stats = view.stats;
-    dto.matchHistory = view.matchHistory;
+    dto.recentMatches = view.recentMatches;
     dto.coachEvaluationAverages = coachEvaluationAverages;
     dto.achievementTotals = achievementTotals;
+    dto.tournamentAwards = tournamentAwards;
     return dto;
   }
 }

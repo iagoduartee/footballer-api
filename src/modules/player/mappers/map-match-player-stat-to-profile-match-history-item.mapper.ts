@@ -26,6 +26,7 @@ export function mapMatchPlayerStatToProfileMatchHistoryItemDto(
   dto.opponentScore = context.opponentScore;
   dto.goals = stat.goals;
   dto.assists = stat.assists;
+  dto.isMvp = stat.isMvp;
   if (stat.systemRating != null) {
     dto.systemRating = stat.systemRating;
   }
