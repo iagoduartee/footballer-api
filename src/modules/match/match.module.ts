@@ -2,6 +2,7 @@ import { forwardRef, Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module';
 import { CompetitionOrganizerModule } from '../competition-organizer/competition-organizer.module';
 import { MatchEvaluationModule } from '../match-evaluation/match-evaluation.module';
+import { MatchEventModule } from '../match-event/match-event.module';
 import { MatchPlayerStatsModule } from '../match-player-stats/match-player-stats.module';
 import { PlayerAchievementModule } from '../player-achievement/player-achievement.module';
 import { PlayerModule } from '../player/player.module';
@@ -30,6 +31,7 @@ import { GetMatchPageDetailUseCase } from './use-cases/get-match-page-detail.use
     PlayerModule,
     forwardRef(() => MatchEvaluationModule),
     forwardRef(() => MatchPlayerStatsModule),
+    forwardRef(() => MatchEventModule),
     PlayerAchievementModule,
   ],
   controllers: [MatchController],

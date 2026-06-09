@@ -19,6 +19,7 @@ export class CompetitionOrganizerDashboardActiveTournamentDto {
   createdAt: string;
   /** ISO 8601. */
   updatedAt: string;
+  approvedTeams: number;
   upcomingMatches: CompetitionOrganizerDashboardUpcomingMatchDto[];
   recentMatches: CompetitionOrganizerDashboardRecentMatchDto[];
 }

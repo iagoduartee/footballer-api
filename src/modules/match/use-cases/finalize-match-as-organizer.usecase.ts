@@ -7,6 +7,8 @@ import {
 } from '@nestjs/common';
 import { CompetitionOrganizerRepository } from '../../competition-organizer/repositories/competition-organizer.repository';
 import { CreateMatchEvaluationsForFinishedMatchUseCase } from '../../match-evaluation/use-cases/create-match-evaluations-for-finished-match.usecase';
+import { CreateMatchEventsForFinishedMatchUseCase } from '../../match-event/use-cases/create-match-events-for-finished-match.usecase';
+import { validatePlayerStatsMatchEvents } from '../../match-event/utils/validate-player-stats-match-events';
 import { CreateMatchPlayerStatsForFinishedMatchUseCase } from '../../match-player-stats/use-cases/create-match-player-stats-for-finished-match.usecase';
 import { MatchPlayerStatRepository } from '../../match-player-stats/repositories/match-player-stat.repository';
 import { FinalizeMatchAsOrganizerDto } from '../dto/finalize-match-as-organizer.dto';
@@ -28,6 +30,7 @@ export class FinalizeMatchAsOrganizerUseCase {
     private readonly matchPlayerStatRepository: MatchPlayerStatRepository,
     private readonly createMatchPlayerStatsForFinishedMatchUseCase: CreateMatchPlayerStatsForFinishedMatchUseCase,
     private readonly createMatchEvaluationsForFinishedMatchUseCase: CreateMatchEvaluationsForFinishedMatchUseCase,
+    private readonly createMatchEventsForFinishedMatchUseCase: CreateMatchEventsForFinishedMatchUseCase,
   ) {}
 
   async executeByUserId(
@@ -50,6 +53,7 @@ export class FinalizeMatchAsOrganizerUseCase {
       );
     }
     this.assertSingleMvp(input);
+    this.assertPlayerStatsMatchEvents(match, input);
     if (match.status === MatchStatus.FINISHED) {
       await this.assertIdempotentReplayOrThrow(matchId, match, input);
       await this.completeFinalizationSideEffects(matchId, input);
@@ -90,6 +94,10 @@ export class FinalizeMatchAsOrganizerUseCase {
       input.playerStats,
     );
     await this.createMatchEvaluationsForFinishedMatchUseCase.execute(matchId);
+    await this.createMatchEventsForFinishedMatchUseCase.execute(
+      matchId,
+      input.events ?? [],
+    );
   }
 
   private async loadMatchDetailDto(matchId: string): Promise<MatchDetailDto> {
@@ -98,6 +106,21 @@ export class FinalizeMatchAsOrganizerUseCase {
       throw new NotFoundException('Match not found');
     }
     return mapMatchToDetailDto(match);
+  }
+
+  private assertPlayerStatsMatchEvents(
+    match: NonNullable<Awaited<ReturnType<MatchRepository['findById']>>>,
+    input: FinalizeMatchAsOrganizerDto,
+  ): void {
+    validatePlayerStatsMatchEvents({
+      playerStats: input.playerStats,
+      events: input.events ?? [],
+      teamAId: match.teamA.id,
+      teamBId: match.teamB.id,
+      rosterPlayerIds: new Set(
+        input.playerStats.map((playerStat) => playerStat.playerId),
+      ),
+    });
   }
 
   private assertSingleMvp(input: FinalizeMatchAsOrganizerDto): void {

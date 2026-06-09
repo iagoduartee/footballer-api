@@ -3,9 +3,11 @@ import {
   ArrayMinSize,
   IsArray,
   IsInt,
+  IsOptional,
   Min,
   ValidateNested,
 } from 'class-validator';
+import { FinalizeMatchEventDto } from '../../match-event/dto/finalize-match-event.dto';
 import { FinalizeMatchPlayerStatDto } from './finalize-match-player-stat.dto';
 
 export class FinalizeMatchAsOrganizerDto {
@@ -24,4 +26,10 @@ export class FinalizeMatchAsOrganizerDto {
   @ValidateNested({ each: true })
   @Type(() => FinalizeMatchPlayerStatDto)
   playerStats: FinalizeMatchPlayerStatDto[];
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => FinalizeMatchEventDto)
+  events?: FinalizeMatchEventDto[];
 }

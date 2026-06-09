@@ -1,5 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { MatchRepository } from '../../match/repositories/match.repository';
+import { RegistrationStatus } from '../../team-registration/enums/registration-status.enum';
+import { TeamRegistrationRepository } from '../../team-registration/repositories/team-registration.repository';
 import { mapTournamentToDetailDto } from '../../tournament/mappers/map-tournament-to-detail.mapper';
 import { TournamentRepository } from '../../tournament/repositories/tournament.repository';
 import { CompetitionOrganizerDashboardDto } from '../dto/competition-organizer-dashboard.dto';
@@ -16,6 +18,7 @@ export class GetCompetitionOrganizerDashboardUseCase {
     private readonly competitionOrganizerRepository: CompetitionOrganizerRepository,
     private readonly tournamentRepository: TournamentRepository,
     private readonly matchRepository: MatchRepository,
+    private readonly teamRegistrationRepository: TeamRegistrationRepository,
   ) {}
 
   async execute(
@@ -64,7 +67,7 @@ export class GetCompetitionOrganizerDashboardUseCase {
       return dto;
     }
 
-    const [upcomingMatches, recentMatches] = await Promise.all([
+    const [upcomingMatches, recentMatches, approvedTeamsMap] = await Promise.all([
       this.matchRepository.findUpcomingByTournamentId(
         activeTournament.id,
         DASHBOARD_MATCHES_LIMIT,
@@ -73,11 +76,17 @@ export class GetCompetitionOrganizerDashboardUseCase {
         activeTournament.id,
         DASHBOARD_MATCHES_LIMIT,
       ),
+      this.teamRegistrationRepository.countByTournamentIdsAndStatus(
+        [activeTournament.id],
+        RegistrationStatus.APPROVED,
+      ),
     ]);
+    const approvedTeams = approvedTeamsMap.get(activeTournament.id) ?? 0;
     dto.activeTournament = mapTournamentToDashboardActiveDto(
       activeTournament,
       upcomingMatches,
       recentMatches,
+      approvedTeams,
     );
     return dto;
   }

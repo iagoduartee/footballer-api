@@ -9,6 +9,7 @@ import { MatchEvaluation } from '../../match-evaluation/entities/match-evaluatio
 import { CreateMatchEvaluationsForFinishedMatchUseCase } from '../../match-evaluation/use-cases/create-match-evaluations-for-finished-match.usecase';
 import { MatchPlayerStat } from '../../match-player-stats/entities/match-player-stat.entity';
 import { MatchPlayerStatRepository } from '../../match-player-stats/repositories/match-player-stat.repository';
+import { CreateMatchEventsForFinishedMatchUseCase } from '../../match-event/use-cases/create-match-events-for-finished-match.usecase';
 import { CreateMatchPlayerStatsForFinishedMatchUseCase } from '../../match-player-stats/use-cases/create-match-player-stats-for-finished-match.usecase';
 import { CompetitionOrganizer } from '../../competition-organizer/entities/competition-organizer.entity';
 import { CoachProfile } from '../../coach/entities/coach-profile.entity';
@@ -53,6 +54,12 @@ describe('FinalizeMatchAsOrganizerUseCase', () => {
   const createMatchEvaluationsForFinishedMatchUseCase =
     createMatchEvaluationsForFinishedMatchUseCaseMock as unknown as CreateMatchEvaluationsForFinishedMatchUseCase;
 
+  const createMatchEventsForFinishedMatchUseCaseMock = {
+    execute: jest.fn(),
+  };
+  const createMatchEventsForFinishedMatchUseCase =
+    createMatchEventsForFinishedMatchUseCaseMock as unknown as CreateMatchEventsForFinishedMatchUseCase;
+
   beforeEach(() => {
     jest.clearAllMocks();
     useCase = new FinalizeMatchAsOrganizerUseCase(
@@ -61,7 +68,9 @@ describe('FinalizeMatchAsOrganizerUseCase', () => {
       matchPlayerStatRepository,
       createMatchPlayerStatsForFinishedMatchUseCase,
       createMatchEvaluationsForFinishedMatchUseCase,
+      createMatchEventsForFinishedMatchUseCase,
     );
+    createMatchEventsForFinishedMatchUseCaseMock.execute.mockResolvedValue([]);
   });
 
   it('throws not found when organizer does not exist', async () => {
@@ -255,6 +264,60 @@ describe('FinalizeMatchAsOrganizerUseCase', () => {
             yellowCards: 0,
             redCards: 0,
             isMvp: true,
+          },
+        ],
+      }),
+    ).rejects.toThrow(BadRequestException);
+  });
+
+  it('finalizes match when player stats match events', async () => {
+    const match = createMatch();
+    competitionOrganizerRepositoryMock.findByOwnerUserId.mockResolvedValue(
+      createOrganizer('organizer-a-id'),
+    );
+    matchRepositoryMock.findById.mockResolvedValue(match);
+    matchRepositoryMock.save.mockImplementation(async (inputMatch: Match) => inputMatch);
+    createMatchPlayerStatsForFinishedMatchUseCaseMock.execute.mockResolvedValue(
+      [] as MatchPlayerStat[],
+    );
+    createMatchEvaluationsForFinishedMatchUseCaseMock.execute.mockResolvedValue(
+      [] as MatchEvaluation[],
+    );
+
+    const result = await useCase.executeByUserId('user-id', 'match-id', {
+      ...createInput(),
+      events: [
+        {
+          type: 'GOAL',
+          teamId: 'team-a-id',
+          playerId: 'player-a-id',
+          minute: 12,
+          relatedPlayerId: 'player-b-id',
+        },
+      ],
+    });
+
+    expect(result.status).toBe(MatchStatus.FINISHED);
+    expect(
+      createMatchEventsForFinishedMatchUseCaseMock.execute,
+    ).toHaveBeenCalled();
+  });
+
+  it('throws bad request when player stats do not match events', async () => {
+    competitionOrganizerRepositoryMock.findByOwnerUserId.mockResolvedValue(
+      createOrganizer('organizer-a-id'),
+    );
+    matchRepositoryMock.findById.mockResolvedValue(createMatch());
+
+    await expect(
+      useCase.executeByUserId('user-id', 'match-id', {
+        ...createInput(),
+        events: [
+          {
+            type: 'GOAL',
+            teamId: 'team-a-id',
+            playerId: 'player-a-id',
+            minute: 12,
           },
         ],
       }),

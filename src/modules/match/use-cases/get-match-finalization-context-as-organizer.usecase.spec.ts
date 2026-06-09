@@ -12,6 +12,9 @@ import { TeamMembershipRepository } from '../../team-membership/repositories/tea
 import { Team } from '../../team/entities/team.entity';
 import { Tournament } from '../../tournament/entities/tournament.entity';
 import { User } from '../../user/entities/user.entity';
+import { MatchEventRepository } from '../../match-event/repositories/match-event.repository';
+import { MatchPlayerStatRepository } from '../../match-player-stats/repositories/match-player-stat.repository';
+import { MatchStatus } from '../enums/match-status.enum';
 import { GetMatchFinalizationContextAsOrganizerUseCase } from './get-match-finalization-context-as-organizer.usecase';
 
 describe('GetMatchFinalizationContextAsOrganizerUseCase', () => {
@@ -34,13 +37,29 @@ describe('GetMatchFinalizationContextAsOrganizerUseCase', () => {
   const teamMembershipRepository =
     teamMembershipRepositoryMock as unknown as TeamMembershipRepository;
 
+  const matchEventRepositoryMock = {
+    findByMatchId: jest.fn(),
+  };
+  const matchEventRepository =
+    matchEventRepositoryMock as unknown as MatchEventRepository;
+
+  const matchPlayerStatRepositoryMock = {
+    findByMatchId: jest.fn(),
+  };
+  const matchPlayerStatRepository =
+    matchPlayerStatRepositoryMock as unknown as MatchPlayerStatRepository;
+
   beforeEach(() => {
     jest.clearAllMocks();
     useCase = new GetMatchFinalizationContextAsOrganizerUseCase(
       competitionOrganizerRepository,
       matchRepository,
       teamMembershipRepository,
+      matchEventRepository,
+      matchPlayerStatRepository,
     );
+    matchEventRepositoryMock.findByMatchId.mockResolvedValue([]);
+    matchPlayerStatRepositoryMock.findByMatchId.mockResolvedValue([]);
   });
 
   it('throws not found when organizer does not exist', async () => {

@@ -88,6 +88,12 @@ function buildMvpItems(stats: MatchPlayerStat[], occurredAt: Date): FeedItem[] {
         rating: resolveNumericRating(stat.systemRating),
         opponentTeamId: context.opponent.id,
         opponentTeamName: context.opponent.name,
+        teamAId: stat.match.teamA.id,
+        teamAName: stat.match.teamA.name,
+        teamBId: stat.match.teamB.id,
+        teamBName: stat.match.teamB.name,
+        teamAScore: stat.match.teamAScore,
+        teamBScore: stat.match.teamBScore,
         tournamentId: stat.match.tournament.id,
         tournamentName: stat.match.tournament.name,
       };

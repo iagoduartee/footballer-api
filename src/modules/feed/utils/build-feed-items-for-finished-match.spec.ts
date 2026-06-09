@@ -52,6 +52,29 @@ describe('buildFeedItemsForFinishedMatch', () => {
     );
   });
 
+  it('includes match score context in mvp payload', () => {
+    const match = createMatch();
+    const stat = createStat({
+      playerId: 'player-1',
+      systemRating: 8.4,
+      isMvp: true,
+    });
+    const items = buildFeedItemsForFinishedMatch({
+      match,
+      playedStats: [stat],
+      achievements: [],
+    });
+    const mvpItem = items.find((item) => item.eventType === FeedEventType.MVP_EARNED);
+    expect(mvpItem).toBeDefined();
+    expect(mvpItem?.payload).toMatchObject({
+      teamAName: 'Team A',
+      teamBName: 'Team B',
+      teamAScore: 3,
+      teamBScore: 0,
+      rating: 8.4,
+    });
+  });
+
   it('does not generate HIGH_PERFORMANCE_MATCH items', () => {
     const match = createMatch();
     const stat = createStat({ playerId: 'player-1', goals: 3 });
@@ -87,12 +110,13 @@ function createStat(input: {
   goals?: number;
   assists?: number;
   systemRating?: number;
+  isMvp?: boolean;
 }): MatchPlayerStat {
   const stat = new MatchPlayerStat();
   stat.goals = input.goals ?? 0;
   stat.assists = input.assists ?? 0;
   stat.systemRating = input.systemRating ?? 7;
-  stat.isMvp = false;
+  stat.isMvp = input.isMvp ?? false;
   stat.didPlay = true;
   stat.player = { id: input.playerId } as PlayerProfile;
   stat.team = { id: 'team-a-id', name: 'Team A' } as Team;

@@ -14,6 +14,8 @@ export function mapMatchToFinalizationContextDto(
   dto.match = mapMatchToDetailDto(match);
   dto.teamA = mapMatchAndMembershipsToTeam(match.teamA.id, match, teamAMemberships);
   dto.teamB = mapMatchAndMembershipsToTeam(match.teamB.id, match, teamBMemberships);
+  dto.events = [];
+  dto.playerStats = null;
   return dto;
 }
 

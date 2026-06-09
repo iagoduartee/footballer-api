@@ -8,6 +8,7 @@ export function mapTournamentToDashboardActiveDto(
   tournament: Tournament,
   upcomingMatches: Match[],
   recentMatches: Match[],
+  approvedTeams: number,
 ): CompetitionOrganizerDashboardActiveTournamentDto {
   const dto = new CompetitionOrganizerDashboardActiveTournamentDto();
   dto.id = tournament.id;
@@ -21,6 +22,7 @@ export function mapTournamentToDashboardActiveDto(
   dto.status = tournament.status;
   dto.createdAt = tournament.createdAt.toISOString();
   dto.updatedAt = tournament.updatedAt.toISOString();
+  dto.approvedTeams = approvedTeams;
   dto.upcomingMatches = upcomingMatches.map((match) =>
     mapMatchToDashboardUpcomingDto(match),
   );

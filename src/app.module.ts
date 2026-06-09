@@ -15,6 +15,7 @@ import { TournamentModule } from './modules/tournament/tournament.module';
 import { MatchModule } from './modules/match/match.module';
 import { TeamRegistrationModule } from './modules/team-registration/team-registration.module';
 import { MatchEvaluationModule } from './modules/match-evaluation/match-evaluation.module';
+import { MatchEventModule } from './modules/match-event/match-event.module';
 import { MatchPlayerStatsModule } from './modules/match-player-stats/match-player-stats.module';
 import { PlayerEvaluationModule } from './modules/player-evaluation/player-evaluation.module';
 import { PlayerAchievementModule } from './modules/player-achievement/player-achievement.module';
@@ -37,6 +38,9 @@ import { PostMatchModule } from './modules/post-match/post-match.module';
         url: configService.get<string>('DATABASE_URL'),
         entities: [__dirname + '/**/*.entity{.ts,.js}'],
         synchronize: false,
+        extra: {
+          family: 4,
+        },
       }),
     }),
     AuthModule,
@@ -51,6 +55,7 @@ import { PostMatchModule } from './modules/post-match/post-match.module';
     MatchModule,
     TeamRegistrationModule,
     MatchEvaluationModule,
+    MatchEventModule,
     MatchPlayerStatsModule,
     PlayerEvaluationModule,
     PlayerAchievementModule,
