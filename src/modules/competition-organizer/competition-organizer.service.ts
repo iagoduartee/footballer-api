@@ -7,6 +7,9 @@ import { FindCompetitionOrganizerByIdUseCase } from './use-cases/find-competitio
 import { GetCompetitionOrganizerDashboardUseCase } from './use-cases/get-competition-organizer-dashboard.usecase';
 import { GetMyTournamentsUseCase } from './use-cases/get-my-tournaments.usecase';
 import { OrganizerTournamentDetailDto } from './dto/organizer-tournament-detail.dto';
+import { FinishTournamentAsOrganizerDto } from '../tournament/dto/finish-tournament-as-organizer.dto';
+import { TournamentDetailDto } from '../tournament/dto/tournament-detail.dto';
+import { TournamentService } from '../tournament/tournament.service';
 
 @Injectable()
 export class CompetitionOrganizerService {
@@ -15,6 +18,7 @@ export class CompetitionOrganizerService {
     private readonly findCompetitionOrganizerByIdUseCase: FindCompetitionOrganizerByIdUseCase,
     private readonly getCompetitionOrganizerDashboardUseCase: GetCompetitionOrganizerDashboardUseCase,
     private readonly getMyTournamentsUseCase: GetMyTournamentsUseCase,
+    private readonly tournamentService: TournamentService,
   ) {}
 
   async create(
@@ -38,5 +42,27 @@ export class CompetitionOrganizerService {
     userId: string,
   ): Promise<OrganizerTournamentDetailDto[]> {
     return this.getMyTournamentsUseCase.execute(userId);
+  }
+
+  async startTournament(
+    userId: string,
+    tournamentId: string,
+  ): Promise<TournamentDetailDto> {
+    return this.tournamentService.startAsOrganizer(userId, tournamentId);
+  }
+
+  async finishTournament(
+    userId: string,
+    tournamentId: string,
+    input: FinishTournamentAsOrganizerDto,
+  ): Promise<TournamentDetailDto> {
+    return this.tournamentService.finishAsOrganizer(userId, tournamentId, input);
+  }
+
+  async cancelTournament(
+    userId: string,
+    tournamentId: string,
+  ): Promise<TournamentDetailDto> {
+    return this.tournamentService.cancelAsOrganizer(userId, tournamentId);
   }
 }

@@ -3,6 +3,7 @@ import { DataSource, Repository } from 'typeorm';
 import { MatchStatus } from '../../match/enums/match-status.enum';
 import { MatchPlayerStat } from '../entities/match-player-stat.entity';
 import { TournamentHighlightPlayerRow } from '../types/tournament-highlight-player-row.type';
+import { TournamentPlayerParticipantRow } from '../types/tournament-player-participant-row.type';
 import { TournamentRankingRow } from '../types/tournament-ranking-row.type';
 import { MatchPlayerStatRepository } from './match-player-stat.repository';
 
@@ -95,6 +96,27 @@ export class TypeOrmMatchPlayerStatRepository
     playerId: string,
   ): Promise<MatchPlayerStat[]> {
     return this.buildFinishedByPlayerIdWhereDidPlayQuery(playerId).getMany();
+  }
+
+  async listFinishedByPlayerIdWhereDidPlayPage(params: {
+    playerId: string;
+    limit: number;
+    cursorMatchDate: Date | null;
+    cursorId: string | null;
+  }): Promise<MatchPlayerStat[]> {
+    const query = this.buildFinishedByPlayerIdWhereDidPlayQuery(
+      params.playerId,
+    );
+    if (params.cursorMatchDate && params.cursorId) {
+      query.andWhere(
+        '(match.matchDate < :cursorMatchDate OR (match.matchDate = :cursorMatchDate AND stat.id < :cursorId))',
+        {
+          cursorMatchDate: params.cursorMatchDate,
+          cursorId: params.cursorId,
+        },
+      );
+    }
+    return query.take(params.limit).getMany();
   }
 
   async countMvpsByCoachId(coachProfileId: string): Promise<number> {
@@ -375,6 +397,70 @@ export class TypeOrmMatchPlayerStatRepository
       matchLabel: `${match.teamA.name} ${scoreA}–${scoreB} ${match.teamB.name}`,
       occurredAt: match.matchDate ?? stat.createdAt,
     };
+  }
+
+  async findDistinctPlayersByTournamentId(
+    tournamentId: string,
+  ): Promise<TournamentPlayerParticipantRow[]> {
+    const rows = await this.repository
+      .createQueryBuilder('stat')
+      .innerJoin('stat.match', 'match')
+      .innerJoin('stat.player', 'player')
+      .innerJoin('player.user', 'playerUser')
+      .innerJoin('stat.team', 'team')
+      .select('stat.player_id', 'playerId')
+      .addSelect('playerUser.name', 'playerName')
+      .addSelect('team.id', 'teamId')
+      .addSelect('team.name', 'teamName')
+      .where('match.tournament_id = :tournamentId', { tournamentId })
+      .andWhere('match.status = :status', { status: MatchStatus.FINISHED })
+      .andWhere('stat.did_play = :didPlay', { didPlay: true })
+      .groupBy('stat.player_id')
+      .addGroupBy('playerUser.name')
+      .addGroupBy('team.id')
+      .addGroupBy('team.name')
+      .orderBy('team.name', 'ASC')
+      .addOrderBy('playerUser.name', 'ASC')
+      .getRawMany<TournamentPlayerParticipantRow>();
+    return rows;
+  }
+
+  async hasPlayerPlayedInTournament(
+    playerId: string,
+    tournamentId: string,
+  ): Promise<boolean> {
+    const count = await this.repository
+      .createQueryBuilder('stat')
+      .innerJoin('stat.match', 'match')
+      .where('stat.player_id = :playerId', { playerId })
+      .andWhere('match.tournament_id = :tournamentId', { tournamentId })
+      .andWhere('match.status = :status', { status: MatchStatus.FINISHED })
+      .andWhere('stat.did_play = :didPlay', { didPlay: true })
+      .getCount();
+    return count > 0;
+  }
+
+  async findPlayerTeamInTournament(
+    playerId: string,
+    tournamentId: string,
+  ): Promise<{ teamId: string; teamName: string } | null> {
+    const row = await this.repository
+      .createQueryBuilder('stat')
+      .innerJoin('stat.match', 'match')
+      .innerJoin('stat.team', 'team')
+      .select('team.id', 'teamId')
+      .addSelect('team.name', 'teamName')
+      .addSelect('COUNT(*)', 'matchCount')
+      .where('stat.player_id = :playerId', { playerId })
+      .andWhere('match.tournament_id = :tournamentId', { tournamentId })
+      .andWhere('match.status = :status', { status: MatchStatus.FINISHED })
+      .andWhere('stat.did_play = :didPlay', { didPlay: true })
+      .groupBy('team.id')
+      .addGroupBy('team.name')
+      .orderBy('"matchCount"', 'DESC')
+      .limit(1)
+      .getRawOne<{ teamId: string; teamName: string }>();
+    return row ?? null;
   }
 
   private buildFinishedByPlayerIdWhereDidPlayQuery(playerId: string) {

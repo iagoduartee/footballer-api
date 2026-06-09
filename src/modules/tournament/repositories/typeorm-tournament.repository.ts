@@ -21,10 +21,14 @@ export class TypeOrmTournamentRepository implements TournamentRepository {
     return this.repository.save(tournament);
   }
 
+  async save(tournament: Tournament): Promise<Tournament> {
+    return this.repository.save(tournament);
+  }
+
   async findById(id: string): Promise<Tournament | null> {
     return this.repository.findOne({
       where: { id },
-      relations: ['organizer'],
+      relations: ['organizer', 'championTeam'],
     });
   }
 

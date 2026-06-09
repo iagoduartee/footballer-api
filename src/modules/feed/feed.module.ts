@@ -8,6 +8,8 @@ import { FeedController } from './feed.controller';
 import { FeedService } from './feed.service';
 import { FeedItemRepository } from './repositories/feed-item.repository';
 import { TypeOrmFeedItemRepository } from './repositories/typeorm-feed-item.repository';
+import { GenerateFeedEventForFinishedTournamentUseCase } from './use-cases/generate-feed-event-for-finished-tournament.usecase';
+import { GenerateFeedEventsForTournamentAwardsUseCase } from './use-cases/generate-feed-events-for-tournament-awards.usecase';
 import { GenerateFeedEventsForFinishedMatchUseCase } from './use-cases/generate-feed-events-for-finished-match.usecase';
 import { ListFeedItemsUseCase } from './use-cases/list-feed-items.usecase';
 
@@ -23,6 +25,8 @@ import { ListFeedItemsUseCase } from './use-cases/list-feed-items.usecase';
     FeedService,
     ListFeedItemsUseCase,
     GenerateFeedEventsForFinishedMatchUseCase,
+    GenerateFeedEventForFinishedTournamentUseCase,
+    GenerateFeedEventsForTournamentAwardsUseCase,
     {
       provide: FeedItemRepository,
       useClass: TypeOrmFeedItemRepository,
@@ -33,6 +37,8 @@ import { ListFeedItemsUseCase } from './use-cases/list-feed-items.usecase';
     FeedService,
     FeedItemRepository,
     GenerateFeedEventsForFinishedMatchUseCase,
+    GenerateFeedEventForFinishedTournamentUseCase,
+    GenerateFeedEventsForTournamentAwardsUseCase,
   ],
 })
 export class FeedModule {}

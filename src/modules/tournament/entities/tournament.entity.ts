@@ -8,6 +8,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { CompetitionOrganizer } from '../../competition-organizer/entities/competition-organizer.entity';
+import { Team } from '../../team/entities/team.entity';
 import { BrazilianState } from '../enums/brazilian-state.enum';
 import { TournamentStatus } from '../enums/tournament-status.enum';
 
@@ -47,6 +48,16 @@ export class Tournament {
     default: TournamentStatus.UPCOMING,
   })
   status: TournamentStatus;
+
+  @ManyToOne(() => Team, { nullable: true })
+  @JoinColumn({ name: 'champion_team_id', referencedColumnName: 'id' })
+  championTeam: Team | null;
+
+  @Column({ name: 'started_at', type: 'timestamp', nullable: true })
+  startedAt: Date | null;
+
+  @Column({ name: 'finished_at', type: 'timestamp', nullable: true })
+  finishedAt: Date | null;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamp' })
   createdAt: Date;

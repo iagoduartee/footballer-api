@@ -11,6 +11,7 @@ import { CreateMatchEventsForFinishedMatchUseCase } from '../../match-event/use-
 import { validatePlayerStatsMatchEvents } from '../../match-event/utils/validate-player-stats-match-events';
 import { CreateMatchPlayerStatsForFinishedMatchUseCase } from '../../match-player-stats/use-cases/create-match-player-stats-for-finished-match.usecase';
 import { MatchPlayerStatRepository } from '../../match-player-stats/repositories/match-player-stat.repository';
+import { assertTournamentAllowsMatchFinalization } from '../../tournament/utils/tournament-lifecycle.util';
 import { FinalizeMatchAsOrganizerDto } from '../dto/finalize-match-as-organizer.dto';
 import { MatchDetailDto } from '../dto/match-detail.dto';
 import { MatchStatus } from '../enums/match-status.enum';
@@ -52,6 +53,7 @@ export class FinalizeMatchAsOrganizerUseCase {
         'You can only finalize matches from your own tournaments',
       );
     }
+    assertTournamentAllowsMatchFinalization(match.tournament.status);
     this.assertSingleMvp(input);
     this.assertPlayerStatsMatchEvents(match, input);
     if (match.status === MatchStatus.FINISHED) {
@@ -65,6 +67,9 @@ export class FinalizeMatchAsOrganizerUseCase {
     match.teamAScore = input.teamAScore;
     match.teamBScore = input.teamBScore;
     match.status = MatchStatus.FINISHED;
+    if (!match.matchDate) {
+      match.matchDate = new Date();
+    }
     await this.matchRepository.save(match);
     await this.completeFinalizationSideEffects(matchId, input);
     return this.loadMatchDetailDto(matchId);

@@ -9,6 +9,7 @@ import { RegistrationStatus } from '../../team-registration/enums/registration-s
 import { TeamRegistrationRepository } from '../../team-registration/repositories/team-registration.repository';
 import { TeamRepository } from '../../team/repositories/team.repository';
 import { TournamentRepository } from '../../tournament/repositories/tournament.repository';
+import { assertTournamentAllowsMatchScheduling } from '../../tournament/utils/tournament-lifecycle.util';
 import { CreateTournamentMatchDto } from '../dto/create-tournament-match.dto';
 import { MatchDetailDto } from '../dto/match-detail.dto';
 import { Match } from '../entities/match.entity';
@@ -45,6 +46,7 @@ export class CreateTournamentMatchAsOrganizerUseCase {
         'You can only schedule matches for your own tournaments',
       );
     }
+    assertTournamentAllowsMatchScheduling(tournament.status);
     if (input.teamAId === input.teamBId) {
       throw new BadRequestException('teamAId and teamBId must be different');
     }

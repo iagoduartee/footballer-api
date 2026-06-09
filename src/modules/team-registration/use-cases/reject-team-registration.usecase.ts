@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { CompetitionOrganizer } from '../../competition-organizer/entities/competition-organizer.entity';
 import { CompetitionOrganizerRepository } from '../../competition-organizer/repositories/competition-organizer.repository';
+import { assertTournamentAllowsRegistrationChanges } from '../../tournament/utils/tournament-lifecycle.util';
 import { TeamRegistrationDetailDto } from '../dto/team-registration-detail.dto';
 import { RegistrationStatus } from '../enums/registration-status.enum';
 import { mapTeamRegistrationToDetailDto } from '../mappers/map-team-registration-to-detail.mapper';
@@ -44,6 +45,7 @@ export class RejectTeamRegistrationUseCase {
         'You can only reject registrations for your own tournaments',
       );
     }
+    assertTournamentAllowsRegistrationChanges(registration.tournament.status);
     if (registration.status !== RegistrationStatus.PENDING) {
       throw new BadRequestException(
         'Only pending registrations can be rejected',

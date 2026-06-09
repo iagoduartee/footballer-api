@@ -14,6 +14,12 @@ export class TournamentDetailDto {
   organizerId: string;
   organizerName: string;
   status: TournamentStatus;
+  championTeamId: string | null;
+  championTeamName: string | null;
+  /** ISO 8601. */
+  startedAt: string | null;
+  /** ISO 8601. */
+  finishedAt: string | null;
   /** ISO 8601. */
   createdAt: string;
   /** ISO 8601. */

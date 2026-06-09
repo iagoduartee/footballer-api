@@ -15,6 +15,10 @@ export function mapTournamentToDetailDto(
   dto.organizerId = tournament.organizer.id;
   dto.organizerName = tournament.organizer.name;
   dto.status = tournament.status;
+  dto.championTeamId = tournament.championTeam?.id ?? null;
+  dto.championTeamName = tournament.championTeam?.name ?? null;
+  dto.startedAt = tournament.startedAt?.toISOString() ?? null;
+  dto.finishedAt = tournament.finishedAt?.toISOString() ?? null;
   dto.createdAt = tournament.createdAt.toISOString();
   dto.updatedAt = tournament.updatedAt.toISOString();
   return dto;

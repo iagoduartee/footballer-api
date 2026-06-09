@@ -12,6 +12,7 @@ export type TournamentGlobalSearchRow = {
 
 export abstract class TournamentRepository {
   abstract create(tournament: Tournament): Promise<Tournament>;
+  abstract save(tournament: Tournament): Promise<Tournament>;
   abstract findById(id: string): Promise<Tournament | null>;
   abstract findByOrganizerId(organizerId: string): Promise<Tournament[]>;
   abstract findInProgressByOrganizerId(

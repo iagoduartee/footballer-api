@@ -5,20 +5,31 @@ import { FeedModule } from '../feed/feed.module';
 import { MatchModule } from '../match/match.module';
 import { MatchPlayerStatsModule } from '../match-player-stats/match-player-stats.module';
 import { TeamRegistrationModule } from '../team-registration/team-registration.module';
+import { ProfilesInfraModule } from '../profiles-infra/profiles-infra.module';
 import { TournamentController } from './tournament.controller';
 import { TournamentService } from './tournament.service';
 import { TournamentRepository } from './repositories/tournament.repository';
 import { TypeOrmTournamentRepository } from './repositories/typeorm-tournament.repository';
 import { CreateTournamentUseCase } from './use-cases/create-tournament.usecase';
 import { FindTournamentByIdUseCase } from './use-cases/find-tournament-by-id.usecase';
+import { FinishTournamentAsOrganizerUseCase } from './use-cases/finish-tournament-as-organizer.usecase';
+import { GenerateTournamentAwardsUseCase } from './use-cases/generate-tournament-awards.usecase';
+import { GetPlayerTournamentAwardsUseCase } from './use-cases/get-player-tournament-awards.usecase';
+import { GetTournamentAwardsUseCase } from './use-cases/get-tournament-awards.usecase';
+import { GetTournamentPlayerParticipantsUseCase } from './use-cases/get-tournament-player-participants.usecase';
+import { TournamentAwardRepository } from './repositories/tournament-award.repository';
+import { TypeOrmTournamentAwardRepository } from './repositories/typeorm-tournament-award.repository';
+import { CancelTournamentAsOrganizerUseCase } from './use-cases/cancel-tournament-as-organizer.usecase';
 import { GetTournamentHighlightsUseCase } from './use-cases/get-tournament-highlights.usecase';
 import { GetTournamentRankingsUseCase } from './use-cases/get-tournament-rankings.usecase';
 import { ListTournamentFeedItemsUseCase } from './use-cases/list-tournament-feed-items.usecase';
 import { SearchUpcomingTournamentsUseCase } from './use-cases/search-upcoming-tournaments.usecase';
+import { StartTournamentAsOrganizerUseCase } from './use-cases/start-tournament-as-organizer.usecase';
 
 @Module({
   imports: [
     AuthModule,
+    ProfilesInfraModule,
     forwardRef(() => CompetitionOrganizerModule),
     forwardRef(() => TeamRegistrationModule),
     forwardRef(() => MatchModule),
@@ -34,11 +45,27 @@ import { SearchUpcomingTournamentsUseCase } from './use-cases/search-upcoming-to
     GetTournamentRankingsUseCase,
     GetTournamentHighlightsUseCase,
     ListTournamentFeedItemsUseCase,
+    StartTournamentAsOrganizerUseCase,
+    FinishTournamentAsOrganizerUseCase,
+    CancelTournamentAsOrganizerUseCase,
+    GenerateTournamentAwardsUseCase,
+    GetTournamentAwardsUseCase,
+    GetTournamentPlayerParticipantsUseCase,
+    GetPlayerTournamentAwardsUseCase,
     {
       provide: TournamentRepository,
       useClass: TypeOrmTournamentRepository,
     },
+    {
+      provide: TournamentAwardRepository,
+      useClass: TypeOrmTournamentAwardRepository,
+    },
   ],
-  exports: [TournamentService, TournamentRepository],
+  exports: [
+    TournamentService,
+    TournamentRepository,
+    TournamentAwardRepository,
+    GetPlayerTournamentAwardsUseCase,
+  ],
 })
 export class TournamentModule {}

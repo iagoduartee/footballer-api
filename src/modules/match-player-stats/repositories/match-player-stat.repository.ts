@@ -1,5 +1,6 @@
 import { MatchPlayerStat } from '../entities/match-player-stat.entity';
 import { TournamentHighlightPlayerRow } from '../types/tournament-highlight-player-row.type';
+import { TournamentPlayerParticipantRow } from '../types/tournament-player-participant-row.type';
 import { TournamentRankingRow } from '../types/tournament-ranking-row.type';
 
 export abstract class MatchPlayerStatRepository {
@@ -24,6 +25,12 @@ export abstract class MatchPlayerStatRepository {
   abstract findFinishedByPlayerIdWhereDidPlay(
     playerId: string,
   ): Promise<MatchPlayerStat[]>;
+  abstract listFinishedByPlayerIdWhereDidPlayPage(params: {
+    playerId: string;
+    limit: number;
+    cursorMatchDate: Date | null;
+    cursorId: string | null;
+  }): Promise<MatchPlayerStat[]>;
   abstract countMvpsByCoachId(coachProfileId: string): Promise<number>;
   abstract findAverageSystemRatingByCoachId(
     coachProfileId: string,
@@ -50,4 +57,15 @@ export abstract class MatchPlayerStatRepository {
   abstract findTopPerformanceByTournamentId(
     tournamentId: string,
   ): Promise<TournamentHighlightPlayerRow | null>;
+  abstract findDistinctPlayersByTournamentId(
+    tournamentId: string,
+  ): Promise<TournamentPlayerParticipantRow[]>;
+  abstract hasPlayerPlayedInTournament(
+    playerId: string,
+    tournamentId: string,
+  ): Promise<boolean>;
+  abstract findPlayerTeamInTournament(
+    playerId: string,
+    tournamentId: string,
+  ): Promise<{ teamId: string; teamName: string } | null>;
 }
