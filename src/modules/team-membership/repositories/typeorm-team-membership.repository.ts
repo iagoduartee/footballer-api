@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { DataSource, IsNull, Repository } from 'typeorm';
+import { RepositoryOptions } from '../../../common/database/repository-options';
+import { getTypeOrmRepository } from '../../../common/database/typeorm-repository.util';
 import { TeamMembership } from '../entities/team-membership.entity';
 import { TeamMembershipRepository } from './team-membership.repository';
 
@@ -56,8 +58,11 @@ export class TypeOrmTeamMembershipRepository
     });
   }
 
-  async findAllByTeamId(teamId: string): Promise<TeamMembership[]> {
-    return this.repository.find({
+  async findAllByTeamId(
+    teamId: string,
+    options?: RepositoryOptions,
+  ): Promise<TeamMembership[]> {
+    return getTypeOrmRepository(this.dataSource, TeamMembership, options).find({
       where: { team: { id: teamId }, leftAt: IsNull() },
       relations: ['team', 'player', 'player.user'],
       order: { joinedAt: 'DESC' },

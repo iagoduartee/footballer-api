@@ -15,7 +15,10 @@ import { GetMyPlayerProfileUseCase } from './use-cases/get-my-player-profile.use
 import { GetPublicPlayerProfileUseCase } from './use-cases/get-public-player-profile.usecase';
 import { ListPlayerMatchHistoryQueryDto } from './dto/list-player-match-history-query.dto';
 import { ListPlayerMatchHistoryResponseDto } from './dto/list-player-match-history-response.dto';
+import { ListPlayerFeedQueryDto } from './dto/list-player-feed-query.dto';
+import { ListFeedResponseDto } from '../feed/dto/feed-item.dto';
 import { ListPlayerMatchHistoryUseCase } from './use-cases/list-player-match-history.usecase';
+import { ListPlayerFeedItemsUseCase } from './use-cases/list-player-feed-items.usecase';
 import { SearchPlayerProfilesByNameUseCase } from './use-cases/search-player-profiles-by-name.usecase';
 
 @Injectable()
@@ -29,6 +32,7 @@ export class PlayerService {
     private readonly searchPlayerProfilesByNameUseCase: SearchPlayerProfilesByNameUseCase,
     private readonly discoverPlayerProfilesUseCase: DiscoverPlayerProfilesUseCase,
     private readonly listPlayerMatchHistoryUseCase: ListPlayerMatchHistoryUseCase,
+    private readonly listPlayerFeedItemsUseCase: ListPlayerFeedItemsUseCase,
   ) {}
 
   async createPlayerProfile(
@@ -96,6 +100,13 @@ export class PlayerService {
     query: ListPlayerMatchHistoryQueryDto,
   ): Promise<ListPlayerMatchHistoryResponseDto> {
     return this.listPlayerMatchHistoryUseCase.execute(playerProfileId, query);
+  }
+
+  async listPublicPlayerFeed(
+    playerProfileId: string,
+    query: ListPlayerFeedQueryDto,
+  ): Promise<ListFeedResponseDto> {
+    return this.listPlayerFeedItemsUseCase.execute(playerProfileId, query);
   }
 }
 

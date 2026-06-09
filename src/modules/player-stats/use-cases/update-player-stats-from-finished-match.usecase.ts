@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { FinalizeMatchPersistenceOptions } from '../../match/types/finalize-match-persistence-options';
 import { MatchPlayerStat } from '../../match-player-stats/entities/match-player-stat.entity';
 import { PlayerStats } from '../entities/player-stats.entity';
 import { PlayerStatsRepository } from '../repositories/player-stats.repository';
@@ -8,19 +9,37 @@ import { computeAverageRating } from '../utils/compute-average-rating';
 export class UpdatePlayerStatsFromFinishedMatchUseCase {
   constructor(private readonly playerStatsRepository: PlayerStatsRepository) {}
 
-  async execute(stats: MatchPlayerStat[]): Promise<void> {
+  async execute(
+    stats: MatchPlayerStat[],
+    options?: FinalizeMatchPersistenceOptions,
+  ): Promise<void> {
     const statsToApply = stats.filter((stat) => stat.didPlay);
-    for (const stat of statsToApply) {
-      await this.applyStatToPlayer(stat);
+    if (statsToApply.length === 0) {
+      return;
     }
+    const playerIds = [...new Set(statsToApply.map((stat) => stat.player.id))];
+    const existingStats = await this.playerStatsRepository.findByPlayerIds(
+      playerIds,
+      options,
+    );
+    const statsByPlayerId = new Map(
+      existingStats.map((playerStats) => [playerStats.playerId, playerStats]),
+    );
+    const toSave: PlayerStats[] = [];
+    for (const stat of statsToApply) {
+      const playerId = stat.player.id;
+      const playerStats =
+        statsByPlayerId.get(playerId) ?? this.createEmptyStats(playerId);
+      this.applyStatToPlayer(playerStats, stat);
+      toSave.push(playerStats);
+    }
+    await this.playerStatsRepository.saveMany(toSave, options);
   }
 
-  private async applyStatToPlayer(stat: MatchPlayerStat): Promise<void> {
-    const playerId = stat.player.id;
-    let playerStats = await this.playerStatsRepository.findByPlayerId(playerId);
-    if (!playerStats) {
-      playerStats = this.createEmptyStats(playerId);
-    }
+  private applyStatToPlayer(
+    playerStats: PlayerStats,
+    stat: MatchPlayerStat,
+  ): void {
     playerStats.totalGoals += stat.goals;
     playerStats.totalAssists += stat.assists;
     playerStats.matchesPlayed += 1;
@@ -39,7 +58,6 @@ export class UpdatePlayerStatsFromFinishedMatchUseCase {
       playerStats.ratingCount,
     );
     playerStats.lastUpdatedAt = new Date();
-    await this.playerStatsRepository.save(playerStats);
   }
 
   private createEmptyStats(playerId: string): PlayerStats {

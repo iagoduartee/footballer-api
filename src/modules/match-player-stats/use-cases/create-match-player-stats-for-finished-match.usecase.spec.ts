@@ -10,6 +10,8 @@ import { MatchPlayerStat } from '../entities/match-player-stat.entity';
 import { MatchPlayerStatRepository } from '../repositories/match-player-stat.repository';
 import { GenerateFeedEventsForFinishedMatchUseCase } from '../../feed/use-cases/generate-feed-events-for-finished-match.usecase';
 import { CreatePlayerAchievementsForFinishedMatchUseCase } from '../../player-achievement/use-cases/create-player-achievements-for-finished-match.usecase';
+import { CreatePostMatchExperiencesForFinishedMatchUseCase } from '../../post-match/use-cases/create-post-match-experiences-for-finished-match.usecase';
+import { PlayerStatsRepository } from '../../player-stats/repositories/player-stats.repository';
 import { UpdatePlayerStatsFromFinishedMatchUseCase } from '../../player-stats/use-cases/update-player-stats-from-finished-match.usecase';
 import { CreateMatchPlayerStatsForFinishedMatchUseCase } from './create-match-player-stats-for-finished-match.usecase';
 
@@ -35,11 +37,23 @@ describe('CreateMatchPlayerStatsForFinishedMatchUseCase', () => {
   const teamMembershipRepository =
     teamMembershipRepositoryMock as unknown as TeamMembershipRepository;
 
+  const playerStatsRepositoryMock = {
+    findByPlayerIds: jest.fn(),
+  };
+  const playerStatsRepository =
+    playerStatsRepositoryMock as unknown as PlayerStatsRepository;
+
   const createPlayerAchievementsForFinishedMatchUseCaseMock = {
     execute: jest.fn(),
   };
   const createPlayerAchievementsForFinishedMatchUseCase =
     createPlayerAchievementsForFinishedMatchUseCaseMock as unknown as CreatePlayerAchievementsForFinishedMatchUseCase;
+
+  const createPostMatchExperiencesForFinishedMatchUseCaseMock = {
+    execute: jest.fn(),
+  };
+  const createPostMatchExperiencesForFinishedMatchUseCase =
+    createPostMatchExperiencesForFinishedMatchUseCaseMock as unknown as CreatePostMatchExperiencesForFinishedMatchUseCase;
 
   const updatePlayerStatsFromFinishedMatchUseCaseMock = {
     execute: jest.fn(),
@@ -58,12 +72,18 @@ describe('CreateMatchPlayerStatsForFinishedMatchUseCase', () => {
     createPlayerAchievementsForFinishedMatchUseCaseMock.execute.mockResolvedValue(
       [],
     );
+    createPostMatchExperiencesForFinishedMatchUseCaseMock.execute.mockResolvedValue(
+      [],
+    );
     generateFeedEventsForFinishedMatchUseCaseMock.execute.mockResolvedValue([]);
+    playerStatsRepositoryMock.findByPlayerIds.mockResolvedValue([]);
     useCase = new CreateMatchPlayerStatsForFinishedMatchUseCase(
       matchPlayerStatRepository,
       matchRepository,
       teamMembershipRepository,
+      playerStatsRepository,
       createPlayerAchievementsForFinishedMatchUseCase,
+      createPostMatchExperiencesForFinishedMatchUseCase,
       updatePlayerStatsFromFinishedMatchUseCase,
       generateFeedEventsForFinishedMatchUseCase,
     );
@@ -108,18 +128,25 @@ describe('CreateMatchPlayerStatsForFinishedMatchUseCase', () => {
           systemRating: null,
         }),
       ]),
+      undefined,
     );
     expect(
       createPlayerAchievementsForFinishedMatchUseCaseMock.execute,
-    ).toHaveBeenCalledWith('match-id');
+    ).toHaveBeenCalledWith(
+      'match-id',
+      expect.objectContaining({
+        preMatchAverageByPlayerId: expect.any(Map),
+      }),
+    );
     expect(updatePlayerStatsFromFinishedMatchUseCaseMock.execute).toHaveBeenCalledWith(
       expect.arrayContaining([
         expect.objectContaining({ didPlay: false }),
       ]),
+      undefined,
     );
   });
 
-  it('creates achievements before updating player stats', async () => {
+  it('updates player stats after achievements and post-match side effects', async () => {
     const callOrder: string[] = [];
     matchRepositoryMock.findById.mockResolvedValue(createMatch());
     teamMembershipRepositoryMock.findAllByTeamId
@@ -135,6 +162,12 @@ describe('CreateMatchPlayerStatsForFinishedMatchUseCase', () => {
         return [];
       },
     );
+    createPostMatchExperiencesForFinishedMatchUseCaseMock.execute.mockImplementation(
+      async () => {
+        callOrder.push('postMatch');
+        return [];
+      },
+    );
     updatePlayerStatsFromFinishedMatchUseCaseMock.execute.mockImplementation(
       async () => {
         callOrder.push('playerStats');
@@ -143,7 +176,12 @@ describe('CreateMatchPlayerStatsForFinishedMatchUseCase', () => {
 
     await useCase.execute('match-id');
 
-    expect(callOrder).toEqual(['achievements', 'playerStats']);
+    expect(callOrder.indexOf('playerStats')).toBeGreaterThan(
+      callOrder.indexOf('achievements'),
+    );
+    expect(callOrder.indexOf('playerStats')).toBeGreaterThan(
+      callOrder.indexOf('postMatch'),
+    );
   });
 
   it('does not recreate stats for players that already have stats', async () => {
@@ -163,16 +201,22 @@ describe('CreateMatchPlayerStatsForFinishedMatchUseCase', () => {
     const result = await useCase.execute('match-id');
 
     expect(result).toHaveLength(2);
-    expect(matchPlayerStatRepositoryMock.createMany).toHaveBeenCalledWith([
-      expect.objectContaining({
-        player: expect.objectContaining({ id: 'player-b-1' }),
-      }),
-    ]);
-    expect(updatePlayerStatsFromFinishedMatchUseCaseMock.execute).toHaveBeenCalledWith([
-      expect.objectContaining({
-        player: expect.objectContaining({ id: 'player-b-1' }),
-      }),
-    ]);
+    expect(matchPlayerStatRepositoryMock.createMany).toHaveBeenCalledWith(
+      [
+        expect.objectContaining({
+          player: expect.objectContaining({ id: 'player-b-1' }),
+        }),
+      ],
+      undefined,
+    );
+    expect(updatePlayerStatsFromFinishedMatchUseCaseMock.execute).toHaveBeenCalledWith(
+      [
+        expect.objectContaining({
+          player: expect.objectContaining({ id: 'player-b-1' }),
+        }),
+      ],
+      undefined,
+    );
   });
 
   it('applies organizer input values when creating stats', async () => {
@@ -217,6 +261,7 @@ describe('CreateMatchPlayerStatsForFinishedMatchUseCase', () => {
           systemRating: null,
         }),
       ]),
+      undefined,
     );
     expect(updatePlayerStatsFromFinishedMatchUseCaseMock.execute).toHaveBeenCalledWith(
       expect.arrayContaining([
@@ -228,6 +273,7 @@ describe('CreateMatchPlayerStatsForFinishedMatchUseCase', () => {
           player: expect.objectContaining({ id: 'player-b-1' }),
         }),
       ]),
+      undefined,
     );
   });
 

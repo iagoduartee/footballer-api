@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { DataSource, Repository } from 'typeorm';
+import { RepositoryOptions } from '../../../common/database/repository-options';
+import { getTypeOrmRepository } from '../../../common/database/typeorm-repository.util';
 import { PlayerAchievement } from '../entities/player-achievement.entity';
 import {
   PlayerAchievementCountByTypeRow,
@@ -19,15 +21,23 @@ export class TypeOrmPlayerAchievementRepository
 
   async createMany(
     achievements: PlayerAchievement[],
+    options?: RepositoryOptions,
   ): Promise<PlayerAchievement[]> {
     if (achievements.length === 0) {
       return [];
     }
-    return this.repository.save(achievements);
+    return getTypeOrmRepository(
+      this.dataSource,
+      PlayerAchievement,
+      options,
+    ).save(achievements);
   }
 
-  async findByMatchId(matchId: string): Promise<PlayerAchievement[]> {
-    return this.repository.find({
+  async findByMatchId(
+    matchId: string,
+    options?: RepositoryOptions,
+  ): Promise<PlayerAchievement[]> {
+    return getTypeOrmRepository(this.dataSource, PlayerAchievement, options).find({
       where: { match: { id: matchId } },
       relations: ['player', 'match'],
       order: { createdAt: 'ASC' },

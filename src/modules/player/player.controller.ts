@@ -24,6 +24,8 @@ import { DiscoverPlayersResponseDto } from './dto/discover-players-response.dto'
 import { PlayerProfileSearchResultDto } from './dto/player-profile-search-result.dto';
 import { ListPlayerMatchHistoryQueryDto } from './dto/list-player-match-history-query.dto';
 import { ListPlayerMatchHistoryResponseDto } from './dto/list-player-match-history-response.dto';
+import { ListPlayerFeedQueryDto } from './dto/list-player-feed-query.dto';
+import { ListFeedResponseDto } from '../feed/dto/feed-item.dto';
 import { SearchPlayerProfilesQueryDto } from './dto/search-player-profiles-query.dto';
 import { PlayerService } from './player.service';
 
@@ -94,6 +96,14 @@ export class PlayerController {
     @Query() query: ListPlayerMatchHistoryQueryDto,
   ): Promise<ListPlayerMatchHistoryResponseDto> {
     return this.playerService.listPublicPlayerMatchHistory(playerId, query);
+  }
+
+  @Get('profiles/:playerId/feed')
+  async listPublicPlayerFeed(
+    @Param('playerId', ParseUUIDPipe) playerId: string,
+    @Query() query: ListPlayerFeedQueryDto,
+  ): Promise<ListFeedResponseDto> {
+    return this.playerService.listPublicPlayerFeed(playerId, query);
   }
 
   @Get('profiles/:playerId/public')

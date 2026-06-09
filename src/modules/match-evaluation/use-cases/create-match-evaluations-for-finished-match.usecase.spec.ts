@@ -76,6 +76,7 @@ describe('CreateMatchEvaluationsForFinishedMatchUseCase', () => {
           submittedAt: null,
         }),
       ]),
+      undefined,
     );
   });
 
@@ -106,11 +107,14 @@ describe('CreateMatchEvaluationsForFinishedMatchUseCase', () => {
     const result = await useCase.execute('match-id');
 
     expect(result).toHaveLength(2);
-    expect(matchEvaluationRepositoryMock.createMany).toHaveBeenCalledWith([
-      expect.objectContaining({
-        coach: match.teamB.coach,
-      }),
-    ]);
+    expect(matchEvaluationRepositoryMock.createMany).toHaveBeenCalledWith(
+      [
+        expect.objectContaining({
+          coach: match.teamB.coach,
+        }),
+      ],
+      undefined,
+    );
   });
 });
 

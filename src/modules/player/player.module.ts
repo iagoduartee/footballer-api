@@ -7,6 +7,7 @@ import { ProfilesInfraModule } from '../profiles-infra/profiles-infra.module';
 import { TeamInvitationRepository } from '../team-invitation/repositories/team-invitation.repository';
 import { TypeOrmTeamInvitationRepository } from '../team-invitation/repositories/typeorm-team-invitation.repository';
 import { TeamMembershipModule } from '../team-membership/team-membership.module';
+import { FeedModule } from '../feed/feed.module';
 import { TournamentModule } from '../tournament/tournament.module';
 import { AuthModule } from '../auth/auth.module';
 import { UserModule } from '../user/user.module';
@@ -21,6 +22,7 @@ import { GetPlayerAchievementTotalsUseCase } from './use-cases/get-player-achiev
 import { GetPublicPlayerProfileUseCase } from './use-cases/get-public-player-profile.usecase';
 import { DiscoverPlayerProfilesUseCase } from './use-cases/discover-player-profiles.usecase';
 import { ListPlayerMatchHistoryUseCase } from './use-cases/list-player-match-history.usecase';
+import { ListPlayerFeedItemsUseCase } from './use-cases/list-player-feed-items.usecase';
 import { SearchPlayerProfilesByNameUseCase } from './use-cases/search-player-profiles-by-name.usecase';
 
 @Module({
@@ -33,6 +35,7 @@ import { SearchPlayerProfilesByNameUseCase } from './use-cases/search-player-pro
     PlayerEvaluationModule,
     PlayerAchievementModule,
     ProfilesInfraModule,
+    FeedModule,
     TournamentModule,
   ],
   providers: [
@@ -47,6 +50,7 @@ import { SearchPlayerProfilesByNameUseCase } from './use-cases/search-player-pro
     SearchPlayerProfilesByNameUseCase,
     DiscoverPlayerProfilesUseCase,
     ListPlayerMatchHistoryUseCase,
+    ListPlayerFeedItemsUseCase,
     {
       provide: TeamInvitationRepository,
       useClass: TypeOrmTeamInvitationRepository,

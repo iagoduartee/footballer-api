@@ -5,6 +5,8 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { DataSource } from 'typeorm';
 import { CompetitionOrganizerRepository } from '../../competition-organizer/repositories/competition-organizer.repository';
 import { CreateMatchEvaluationsForFinishedMatchUseCase } from '../../match-evaluation/use-cases/create-match-evaluations-for-finished-match.usecase';
 import { CreateMatchEventsForFinishedMatchUseCase } from '../../match-event/use-cases/create-match-events-for-finished-match.usecase';
@@ -17,6 +19,7 @@ import { MatchDetailDto } from '../dto/match-detail.dto';
 import { MatchStatus } from '../enums/match-status.enum';
 import { mapMatchToDetailDto } from '../mappers/map-match-to-detail.mapper';
 import { MatchRepository } from '../repositories/match.repository';
+import { FinalizeMatchPersistenceOptions } from '../types/finalize-match-persistence-options';
 import { matchesFinalizeMatchPayload } from '../utils/matches-finalize-match-payload';
 
 /**
@@ -32,6 +35,8 @@ export class FinalizeMatchAsOrganizerUseCase {
     private readonly createMatchPlayerStatsForFinishedMatchUseCase: CreateMatchPlayerStatsForFinishedMatchUseCase,
     private readonly createMatchEvaluationsForFinishedMatchUseCase: CreateMatchEvaluationsForFinishedMatchUseCase,
     private readonly createMatchEventsForFinishedMatchUseCase: CreateMatchEventsForFinishedMatchUseCase,
+    @InjectDataSource()
+    private readonly dataSource: DataSource,
   ) {}
 
   async executeByUserId(
@@ -58,7 +63,7 @@ export class FinalizeMatchAsOrganizerUseCase {
     this.assertPlayerStatsMatchEvents(match, input);
     if (match.status === MatchStatus.FINISHED) {
       await this.assertIdempotentReplayOrThrow(matchId, match, input);
-      await this.completeFinalizationSideEffects(matchId, input);
+      await this.persistFinalizationInTransaction(matchId, input);
       return this.loadMatchDetailDto(matchId);
     }
     if (match.status !== MatchStatus.CREATED) {
@@ -70,9 +75,22 @@ export class FinalizeMatchAsOrganizerUseCase {
     if (!match.matchDate) {
       match.matchDate = new Date();
     }
-    await this.matchRepository.save(match);
-    await this.completeFinalizationSideEffects(matchId, input);
+    await this.persistFinalizationInTransaction(matchId, input, match);
     return this.loadMatchDetailDto(matchId);
+  }
+
+  private async persistFinalizationInTransaction(
+    matchId: string,
+    input: FinalizeMatchAsOrganizerDto,
+    matchToSave?: NonNullable<Awaited<ReturnType<MatchRepository['findById']>>>,
+  ): Promise<void> {
+    await this.dataSource.transaction(async (manager) => {
+      const options: FinalizeMatchPersistenceOptions = { manager };
+      if (matchToSave) {
+        await this.matchRepository.save(matchToSave, options);
+      }
+      await this.completeFinalizationSideEffects(matchId, input, options);
+    });
   }
 
   private async assertIdempotentReplayOrThrow(
@@ -93,16 +111,24 @@ export class FinalizeMatchAsOrganizerUseCase {
   private async completeFinalizationSideEffects(
     matchId: string,
     input: FinalizeMatchAsOrganizerDto,
+    options: FinalizeMatchPersistenceOptions,
   ): Promise<void> {
     await this.createMatchPlayerStatsForFinishedMatchUseCase.execute(
       matchId,
       input.playerStats,
+      options,
     );
-    await this.createMatchEvaluationsForFinishedMatchUseCase.execute(matchId);
-    await this.createMatchEventsForFinishedMatchUseCase.execute(
-      matchId,
-      input.events ?? [],
-    );
+    await Promise.all([
+      this.createMatchEvaluationsForFinishedMatchUseCase.execute(
+        matchId,
+        options,
+      ),
+      this.createMatchEventsForFinishedMatchUseCase.execute(
+        matchId,
+        input.events ?? [],
+        options,
+      ),
+    ]);
   }
 
   private async loadMatchDetailDto(matchId: string): Promise<MatchDetailDto> {

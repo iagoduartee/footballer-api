@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { MatchStatus } from '../../match/enums/match-status.enum';
 import { MatchRepository } from '../../match/repositories/match.repository';
+import { FinalizeMatchPersistenceOptions } from '../../match/types/finalize-match-persistence-options';
 import { PlayerProfile } from '../../player/entities/player-profile.entity';
 import { Team } from '../../team/entities/team.entity';
 import { FinalizeMatchEventDto } from '../dto/finalize-match-event.dto';
@@ -22,8 +23,9 @@ export class CreateMatchEventsForFinishedMatchUseCase {
   async execute(
     matchId: string,
     eventInputs: FinalizeMatchEventDto[] = [],
+    options?: FinalizeMatchPersistenceOptions,
   ): Promise<MatchEvent[]> {
-    const match = await this.matchRepository.findById(matchId);
+    const match = await this.matchRepository.findById(matchId, options);
     if (!match) {
       throw new NotFoundException('Match not found');
     }
@@ -32,7 +34,10 @@ export class CreateMatchEventsForFinishedMatchUseCase {
         'Match events can only be created for finished matches',
       );
     }
-    const existingEvents = await this.matchEventRepository.findByMatchId(matchId);
+    const existingEvents = await this.matchEventRepository.findByMatchId(
+      matchId,
+      options,
+    );
     if (existingEvents.length > 0) {
       if (matchesFinalizeMatchEventsPayload(existingEvents, eventInputs)) {
         return existingEvents;
@@ -45,7 +50,7 @@ export class CreateMatchEventsForFinishedMatchUseCase {
       return [];
     }
     const events = eventInputs.map((input) => this.mapInputToEvent(matchId, input));
-    return this.matchEventRepository.createMany(events);
+    return this.matchEventRepository.createMany(events, options);
   }
 
   private mapInputToEvent(

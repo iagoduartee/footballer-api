@@ -22,7 +22,10 @@ describe('CreatePlayerAchievementsForFinishedMatchUseCase', () => {
   const matchPlayerStatRepository =
     matchPlayerStatRepositoryMock as unknown as MatchPlayerStatRepository;
 
-  const playerStatsRepositoryMock = { findByPlayerId: jest.fn() };
+  const playerStatsRepositoryMock = {
+    findByPlayerId: jest.fn(),
+    findByPlayerIds: jest.fn(),
+  };
   const playerStatsRepository =
     playerStatsRepositoryMock as unknown as PlayerStatsRepository;
 
@@ -80,9 +83,9 @@ describe('CreatePlayerAchievementsForFinishedMatchUseCase', () => {
     });
     matchRepositoryMock.findById.mockResolvedValue(match);
     matchPlayerStatRepositoryMock.findByMatchId.mockResolvedValue([stat]);
-    playerStatsRepositoryMock.findByPlayerId.mockResolvedValue(
+    playerStatsRepositoryMock.findByPlayerIds.mockResolvedValue([
       createPlayerStats('player-a-1', 7),
-    );
+    ]);
     playerAchievementRepositoryMock.findByMatchId.mockResolvedValue([]);
     playerAchievementRepositoryMock.createMany.mockImplementation(
       async (achievements) => achievements,
@@ -90,8 +93,9 @@ describe('CreatePlayerAchievementsForFinishedMatchUseCase', () => {
 
     await useCase.execute('match-id');
 
-    expect(playerStatsRepositoryMock.findByPlayerId).toHaveBeenCalledWith(
-      'player-a-1',
+    expect(playerStatsRepositoryMock.findByPlayerIds).toHaveBeenCalledWith(
+      ['player-a-1'],
+      undefined,
     );
     expect(playerAchievementRepositoryMock.createMany).toHaveBeenCalledWith(
       expect.arrayContaining([
@@ -113,6 +117,7 @@ describe('CreatePlayerAchievementsForFinishedMatchUseCase', () => {
           achievementType: PlayerAchievementType.MATCH_WINNER,
         }),
       ]),
+      undefined,
     );
   });
 
@@ -134,9 +139,9 @@ describe('CreatePlayerAchievementsForFinishedMatchUseCase', () => {
     };
     matchRepositoryMock.findById.mockResolvedValue(match);
     matchPlayerStatRepositoryMock.findByMatchId.mockResolvedValue([stat]);
-    playerStatsRepositoryMock.findByPlayerId.mockResolvedValue(
+    playerStatsRepositoryMock.findByPlayerIds.mockResolvedValue([
       createPlayerStats('player-a-1', 7),
-    );
+    ]);
     playerAchievementRepositoryMock.findByMatchId.mockResolvedValue([
       existingAchievement,
     ]);
@@ -152,6 +157,7 @@ describe('CreatePlayerAchievementsForFinishedMatchUseCase', () => {
           achievementType: PlayerAchievementType.MATCH_MVP,
         }),
       ]),
+      undefined,
     );
     expect(result).toContain(existingAchievement);
   });

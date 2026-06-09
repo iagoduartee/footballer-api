@@ -10,9 +10,8 @@ describe('UpdatePlayerStatsFromFinishedMatchUseCase', () => {
   let useCase: UpdatePlayerStatsFromFinishedMatchUseCase;
 
   const playerStatsRepositoryMock = {
-    findByPlayerId: jest.fn(),
-    create: jest.fn(),
-    save: jest.fn(),
+    findByPlayerIds: jest.fn(),
+    saveMany: jest.fn(),
   };
   const playerStatsRepository =
     playerStatsRepositoryMock as unknown as PlayerStatsRepository;
@@ -22,20 +21,20 @@ describe('UpdatePlayerStatsFromFinishedMatchUseCase', () => {
     useCase = new UpdatePlayerStatsFromFinishedMatchUseCase(
       playerStatsRepository,
     );
-    playerStatsRepositoryMock.save.mockImplementation(
-      async (stats: PlayerStats) => stats,
+    playerStatsRepositoryMock.saveMany.mockImplementation(
+      async (stats: PlayerStats[]) => stats,
     );
   });
 
   it('skips players who did not play', async () => {
     await useCase.execute([createMatchPlayerStat({ didPlay: false })]);
 
-    expect(playerStatsRepositoryMock.findByPlayerId).not.toHaveBeenCalled();
-    expect(playerStatsRepositoryMock.save).not.toHaveBeenCalled();
+    expect(playerStatsRepositoryMock.findByPlayerIds).not.toHaveBeenCalled();
+    expect(playerStatsRepositoryMock.saveMany).not.toHaveBeenCalled();
   });
 
   it('creates player stats when none exist and increments aggregates', async () => {
-    playerStatsRepositoryMock.findByPlayerId.mockResolvedValue(null);
+    playerStatsRepositoryMock.findByPlayerIds.mockResolvedValue([]);
     const inputStat = createMatchPlayerStat({
       playerId: 'player-1',
       didPlay: true,
@@ -46,18 +45,21 @@ describe('UpdatePlayerStatsFromFinishedMatchUseCase', () => {
 
     await useCase.execute([inputStat]);
 
-    expect(playerStatsRepositoryMock.save).toHaveBeenCalledWith(
-      expect.objectContaining({
-        playerId: 'player-1',
-        totalGoals: 2,
-        totalAssists: 1,
-        matchesPlayed: 1,
-        ratingSum: 8.9,
-        ratingCount: 1,
-        averageRating: 8.9,
-        bestRating: 8.9,
-        lastUpdatedAt: expect.any(Date),
-      }),
+    expect(playerStatsRepositoryMock.saveMany).toHaveBeenCalledWith(
+      [
+        expect.objectContaining({
+          playerId: 'player-1',
+          totalGoals: 2,
+          totalAssists: 1,
+          matchesPlayed: 1,
+          ratingSum: 8.9,
+          ratingCount: 1,
+          averageRating: 8.9,
+          bestRating: 8.9,
+          lastUpdatedAt: expect.any(Date),
+        }),
+      ],
+      undefined,
     );
   });
 
@@ -66,7 +68,7 @@ describe('UpdatePlayerStatsFromFinishedMatchUseCase', () => {
       playerId: 'player-1',
       bestRating: 8.2,
     });
-    playerStatsRepositoryMock.findByPlayerId.mockResolvedValue(existingStats);
+    playerStatsRepositoryMock.findByPlayerIds.mockResolvedValue([existingStats]);
     const inputStat = createMatchPlayerStat({
       playerId: 'player-1',
       didPlay: true,
@@ -75,10 +77,13 @@ describe('UpdatePlayerStatsFromFinishedMatchUseCase', () => {
 
     await useCase.execute([inputStat]);
 
-    expect(playerStatsRepositoryMock.save).toHaveBeenCalledWith(
-      expect.objectContaining({
-        bestRating: 9.4,
-      }),
+    expect(playerStatsRepositoryMock.saveMany).toHaveBeenCalledWith(
+      [
+        expect.objectContaining({
+          bestRating: 9.4,
+        }),
+      ],
+      undefined,
     );
   });
 
@@ -92,7 +97,7 @@ describe('UpdatePlayerStatsFromFinishedMatchUseCase', () => {
       ratingCount: 3,
       averageRating: 8,
     });
-    playerStatsRepositoryMock.findByPlayerId.mockResolvedValue(existingStats);
+    playerStatsRepositoryMock.findByPlayerIds.mockResolvedValue([existingStats]);
     const inputStat = createMatchPlayerStat({
       playerId: 'player-1',
       didPlay: true,
@@ -103,20 +108,23 @@ describe('UpdatePlayerStatsFromFinishedMatchUseCase', () => {
 
     await useCase.execute([inputStat]);
 
-    expect(playerStatsRepositoryMock.save).toHaveBeenCalledWith(
-      expect.objectContaining({
-        totalGoals: 6,
-        totalAssists: 2,
-        matchesPlayed: 4,
-        ratingSum: 31.5,
-        ratingCount: 4,
-        averageRating: 7.9,
-      }),
+    expect(playerStatsRepositoryMock.saveMany).toHaveBeenCalledWith(
+      [
+        expect.objectContaining({
+          totalGoals: 6,
+          totalAssists: 2,
+          matchesPlayed: 4,
+          ratingSum: 31.5,
+          ratingCount: 4,
+          averageRating: 7.9,
+        }),
+      ],
+      undefined,
     );
   });
 
   it('does not increment rating when system rating is null', async () => {
-    playerStatsRepositoryMock.findByPlayerId.mockResolvedValue(null);
+    playerStatsRepositoryMock.findByPlayerIds.mockResolvedValue([]);
     const inputStat = createMatchPlayerStat({
       playerId: 'player-1',
       didPlay: true,
@@ -127,13 +135,16 @@ describe('UpdatePlayerStatsFromFinishedMatchUseCase', () => {
 
     await useCase.execute([inputStat]);
 
-    expect(playerStatsRepositoryMock.save).toHaveBeenCalledWith(
-      expect.objectContaining({
-        matchesPlayed: 1,
-        ratingSum: 0,
-        ratingCount: 0,
-        averageRating: null,
-      }),
+    expect(playerStatsRepositoryMock.saveMany).toHaveBeenCalledWith(
+      [
+        expect.objectContaining({
+          matchesPlayed: 1,
+          ratingSum: 0,
+          ratingCount: 0,
+          averageRating: null,
+        }),
+      ],
+      undefined,
     );
   });
 });

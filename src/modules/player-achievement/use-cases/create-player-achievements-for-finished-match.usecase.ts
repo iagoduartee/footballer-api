@@ -6,9 +6,11 @@ import {
 import { MatchStatus } from '../../match/enums/match-status.enum';
 import { Match } from '../../match/entities/match.entity';
 import { MatchRepository } from '../../match/repositories/match.repository';
+import { FinalizeMatchPersistenceOptions } from '../../match/types/finalize-match-persistence-options';
 import { MatchPlayerStat } from '../../match-player-stats/entities/match-player-stat.entity';
 import { MatchPlayerStatRepository } from '../../match-player-stats/repositories/match-player-stat.repository';
 import { PlayerStatsRepository } from '../../player-stats/repositories/player-stats.repository';
+import { loadPreMatchAverageRatingsByPlayerIds } from '../../player-stats/utils/load-pre-match-average-ratings-by-player-ids';
 import { resolvePlayerMatchContext } from '../../player/utils/player-home-match-stats';
 import { PlayerAchievement } from '../entities/player-achievement.entity';
 import { PlayerAchievementRepository } from '../repositories/player-achievement.repository';
@@ -23,8 +25,11 @@ export class CreatePlayerAchievementsForFinishedMatchUseCase {
     private readonly playerAchievementRepository: PlayerAchievementRepository,
   ) {}
 
-  async execute(matchId: string): Promise<PlayerAchievement[]> {
-    const match = await this.matchRepository.findById(matchId);
+  async execute(
+    matchId: string,
+    options?: FinalizeMatchPersistenceOptions,
+  ): Promise<PlayerAchievement[]> {
+    const match = await this.matchRepository.findById(matchId, options);
     if (!match) {
       throw new NotFoundException('Match not found');
     }
@@ -33,13 +38,21 @@ export class CreatePlayerAchievementsForFinishedMatchUseCase {
         'Player achievements can only be created for finished matches',
       );
     }
-    const stats = await this.matchPlayerStatRepository.findByMatchId(matchId);
+    const stats = await this.matchPlayerStatRepository.findByMatchId(
+      matchId,
+      options,
+    );
     if (stats.length === 0) {
       return [];
     }
     const hydratedStats = stats.map((stat) => this.hydrateStatMatch(stat, match));
     const preMatchAverageByPlayerId =
-      await this.loadPreMatchAverageRatings(hydratedStats);
+      options?.preMatchAverageByPlayerId ??
+      (await loadPreMatchAverageRatingsByPlayerIds(
+        this.playerStatsRepository,
+        hydratedStats.map((stat) => stat.player.id),
+        options,
+      ));
     const evaluatedAchievements = hydratedStats.flatMap((stat) =>
       this.buildAchievementsForStat(
         stat,
@@ -47,8 +60,10 @@ export class CreatePlayerAchievementsForFinishedMatchUseCase {
         preMatchAverageByPlayerId.get(stat.player.id) ?? null,
       ),
     );
-    const existing =
-      await this.playerAchievementRepository.findByMatchId(matchId);
+    const existing = await this.playerAchievementRepository.findByMatchId(
+      matchId,
+      options,
+    );
     const existingKeys = new Set(
       existing.map(
         (achievement) =>
@@ -64,29 +79,16 @@ export class CreatePlayerAchievementsForFinishedMatchUseCase {
     if (achievementsToCreate.length === 0) {
       return existing;
     }
-    const created =
-      await this.playerAchievementRepository.createMany(achievementsToCreate);
+    const created = await this.playerAchievementRepository.createMany(
+      achievementsToCreate,
+      options,
+    );
     return [...existing, ...created];
   }
 
   private hydrateStatMatch(stat: MatchPlayerStat, match: Match): MatchPlayerStat {
     stat.match = match;
     return stat;
-  }
-
-  private async loadPreMatchAverageRatings(
-    stats: MatchPlayerStat[],
-  ): Promise<Map<string, number | null>> {
-    const playerIds = [...new Set(stats.map((stat) => stat.player.id))];
-    const ratings = new Map<string, number | null>();
-    await Promise.all(
-      playerIds.map(async (playerId) => {
-        const playerStats =
-          await this.playerStatsRepository.findByPlayerId(playerId);
-        ratings.set(playerId, playerStats?.averageRating ?? null);
-      }),
-    );
-    return ratings;
   }
 
   private buildAchievementsForStat(

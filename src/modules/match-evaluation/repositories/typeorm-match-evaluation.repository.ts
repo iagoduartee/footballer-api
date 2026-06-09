@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { DataSource, Repository } from 'typeorm';
+import { RepositoryOptions } from '../../../common/database/repository-options';
+import { getTypeOrmRepository } from '../../../common/database/typeorm-repository.util';
 import { MatchEvaluation } from '../entities/match-evaluation.entity';
 import { MatchEvaluationRepository } from './match-evaluation.repository';
 
@@ -30,18 +32,32 @@ export class TypeOrmMatchEvaluationRepository
     });
   }
 
-  async create(evaluation: MatchEvaluation): Promise<MatchEvaluation> {
-    return this.repository.save(evaluation);
+  async create(
+    evaluation: MatchEvaluation,
+    options?: RepositoryOptions,
+  ): Promise<MatchEvaluation> {
+    return getTypeOrmRepository(this.dataSource, MatchEvaluation, options).save(
+      evaluation,
+    );
   }
 
   async createMany(
     evaluations: MatchEvaluation[],
+    options?: RepositoryOptions,
   ): Promise<MatchEvaluation[]> {
-    return this.repository.save(evaluations);
+    if (evaluations.length === 0) {
+      return [];
+    }
+    return getTypeOrmRepository(this.dataSource, MatchEvaluation, options).save(
+      evaluations,
+    );
   }
 
-  async findByMatchId(matchId: string): Promise<MatchEvaluation[]> {
-    return this.repository.find({
+  async findByMatchId(
+    matchId: string,
+    options?: RepositoryOptions,
+  ): Promise<MatchEvaluation[]> {
+    return getTypeOrmRepository(this.dataSource, MatchEvaluation, options).find({
       where: { match: { id: matchId } },
       relations: ['match', 'coach'],
     });

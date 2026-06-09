@@ -1,3 +1,4 @@
+import { RepositoryOptions } from '../../../common/database/repository-options';
 import { TeamMembership } from '../entities/team-membership.entity';
 
 export abstract class TeamMembershipRepository {
@@ -9,5 +10,8 @@ export abstract class TeamMembershipRepository {
     playerId: string,
     coachId: string,
   ): Promise<TeamMembership | null>;
-  abstract findAllByTeamId(teamId: string): Promise<TeamMembership[]>;
+  abstract findAllByTeamId(
+    teamId: string,
+    options?: RepositoryOptions,
+  ): Promise<TeamMembership[]>;
 }

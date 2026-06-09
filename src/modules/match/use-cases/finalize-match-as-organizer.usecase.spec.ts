@@ -4,6 +4,7 @@ import {
   ForbiddenException,
   NotFoundException,
 } from '@nestjs/common';
+import { EntityManager } from 'typeorm';
 import { CompetitionOrganizerRepository } from '../../competition-organizer/repositories/competition-organizer.repository';
 import { MatchEvaluation } from '../../match-evaluation/entities/match-evaluation.entity';
 import { CreateMatchEvaluationsForFinishedMatchUseCase } from '../../match-evaluation/use-cases/create-match-evaluations-for-finished-match.usecase';
@@ -20,6 +21,8 @@ import { Match } from '../entities/match.entity';
 import { MatchStatus } from '../enums/match-status.enum';
 import { MatchRepository } from '../repositories/match.repository';
 import { FinalizeMatchAsOrganizerUseCase } from './finalize-match-as-organizer.usecase';
+
+const transactionManager = {} as EntityManager;
 
 describe('FinalizeMatchAsOrganizerUseCase', () => {
   let useCase: FinalizeMatchAsOrganizerUseCase;
@@ -60,6 +63,13 @@ describe('FinalizeMatchAsOrganizerUseCase', () => {
   const createMatchEventsForFinishedMatchUseCase =
     createMatchEventsForFinishedMatchUseCaseMock as unknown as CreateMatchEventsForFinishedMatchUseCase;
 
+  const dataSourceMock = {
+    transaction: jest.fn(
+      async (work: (manager: EntityManager) => Promise<unknown>) =>
+        work(transactionManager),
+    ),
+  };
+
   beforeEach(() => {
     jest.clearAllMocks();
     useCase = new FinalizeMatchAsOrganizerUseCase(
@@ -69,6 +79,7 @@ describe('FinalizeMatchAsOrganizerUseCase', () => {
       createMatchPlayerStatsForFinishedMatchUseCase,
       createMatchEvaluationsForFinishedMatchUseCase,
       createMatchEventsForFinishedMatchUseCase,
+      dataSourceMock as never,
     );
     createMatchEventsForFinishedMatchUseCaseMock.execute.mockResolvedValue([]);
   });
@@ -161,10 +172,12 @@ describe('FinalizeMatchAsOrganizerUseCase', () => {
     expect(matchRepositoryMock.save).not.toHaveBeenCalled();
     expect(
       createMatchPlayerStatsForFinishedMatchUseCaseMock.execute,
-    ).toHaveBeenCalledWith('match-id', input.playerStats);
+    ).toHaveBeenCalledWith('match-id', input.playerStats, {
+      manager: transactionManager,
+    });
     expect(
       createMatchEvaluationsForFinishedMatchUseCaseMock.execute,
-    ).toHaveBeenCalledWith('match-id');
+    ).toHaveBeenCalledWith('match-id', { manager: transactionManager });
     expect(result.status).toBe(MatchStatus.FINISHED);
   });
 
@@ -226,13 +239,16 @@ describe('FinalizeMatchAsOrganizerUseCase', () => {
         teamBScore: 1,
         status: MatchStatus.FINISHED,
       }),
+      { manager: transactionManager },
     );
     expect(
       createMatchPlayerStatsForFinishedMatchUseCaseMock.execute,
-    ).toHaveBeenCalledWith('match-id', input.playerStats);
+    ).toHaveBeenCalledWith('match-id', input.playerStats, {
+      manager: transactionManager,
+    });
     expect(
       createMatchEvaluationsForFinishedMatchUseCaseMock.execute,
-    ).toHaveBeenCalledWith('match-id');
+    ).toHaveBeenCalledWith('match-id', { manager: transactionManager });
     expect(result.status).toBe(MatchStatus.FINISHED);
   });
 

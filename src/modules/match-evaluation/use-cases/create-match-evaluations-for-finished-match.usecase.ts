@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { MatchStatus } from '../../match/enums/match-status.enum';
 import { MatchRepository } from '../../match/repositories/match.repository';
+import { FinalizeMatchPersistenceOptions } from '../../match/types/finalize-match-persistence-options';
 import { MatchEvaluation } from '../entities/match-evaluation.entity';
 import { MatchEvaluationRepository } from '../repositories/match-evaluation.repository';
 
@@ -15,8 +16,11 @@ export class CreateMatchEvaluationsForFinishedMatchUseCase {
     private readonly matchRepository: MatchRepository,
   ) {}
 
-  async execute(matchId: string): Promise<MatchEvaluation[]> {
-    const match = await this.matchRepository.findById(matchId);
+  async execute(
+    matchId: string,
+    options?: FinalizeMatchPersistenceOptions,
+  ): Promise<MatchEvaluation[]> {
+    const match = await this.matchRepository.findById(matchId, options);
     if (!match) {
       throw new NotFoundException('Match not found');
     }
@@ -26,8 +30,10 @@ export class CreateMatchEvaluationsForFinishedMatchUseCase {
       );
     }
 
-    const existing =
-      await this.matchEvaluationRepository.findByMatchId(matchId);
+    const existing = await this.matchEvaluationRepository.findByMatchId(
+      matchId,
+      options,
+    );
     if (existing.length === 2) {
       return existing;
     }
@@ -59,8 +65,10 @@ export class CreateMatchEvaluationsForFinishedMatchUseCase {
       return existing;
     }
 
-    const created =
-      await this.matchEvaluationRepository.createMany(toCreate);
+    const created = await this.matchEvaluationRepository.createMany(
+      toCreate,
+      options,
+    );
     return [...existing, ...created];
   }
 }

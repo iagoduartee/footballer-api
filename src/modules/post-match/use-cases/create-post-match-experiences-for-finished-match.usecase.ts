@@ -5,9 +5,11 @@ import {
 } from '@nestjs/common';
 import { MatchStatus } from '../../match/enums/match-status.enum';
 import { MatchRepository } from '../../match/repositories/match.repository';
+import { FinalizeMatchPersistenceOptions } from '../../match/types/finalize-match-persistence-options';
 import { MatchPlayerStat } from '../../match-player-stats/entities/match-player-stat.entity';
 import { MatchPlayerStatRepository } from '../../match-player-stats/repositories/match-player-stat.repository';
 import { PlayerStatsRepository } from '../../player-stats/repositories/player-stats.repository';
+import { loadPreMatchAverageRatingsByPlayerIds } from '../../player-stats/utils/load-pre-match-average-ratings-by-player-ids';
 import { PostMatchExperience } from '../entities/post-match-experience.entity';
 import { PostMatchExperienceRepository } from '../repositories/post-match-experience.repository';
 
@@ -20,8 +22,11 @@ export class CreatePostMatchExperiencesForFinishedMatchUseCase {
     private readonly postMatchExperienceRepository: PostMatchExperienceRepository,
   ) {}
 
-  async execute(matchId: string): Promise<PostMatchExperience[]> {
-    const match = await this.matchRepository.findById(matchId);
+  async execute(
+    matchId: string,
+    options?: FinalizeMatchPersistenceOptions,
+  ): Promise<PostMatchExperience[]> {
+    const match = await this.matchRepository.findById(matchId, options);
     if (!match) {
       throw new NotFoundException('Match not found');
     }
@@ -31,12 +36,17 @@ export class CreatePostMatchExperiencesForFinishedMatchUseCase {
       );
     }
     const playedStats =
-      await this.matchPlayerStatRepository.findByMatchIdWhereDidPlay(matchId);
+      await this.matchPlayerStatRepository.findByMatchIdWhereDidPlay(
+        matchId,
+        options,
+      );
     if (playedStats.length === 0) {
       return [];
     }
-    const existing =
-      await this.postMatchExperienceRepository.findByMatchId(matchId);
+    const existing = await this.postMatchExperienceRepository.findByMatchId(
+      matchId,
+      options,
+    );
     const existingPlayerIds = new Set(
       existing.map((experience) => experience.player.id),
     );
@@ -47,28 +57,20 @@ export class CreatePostMatchExperiencesForFinishedMatchUseCase {
       return existing;
     }
     const previousAverageByPlayerId =
-      await this.loadPreviousAverageRatings(statsToProcess);
+      options?.preMatchAverageByPlayerId ??
+      (await loadPreMatchAverageRatingsByPlayerIds(
+        this.playerStatsRepository,
+        statsToProcess.map((stat) => stat.player.id),
+        options,
+      ));
     const experiencesToCreate = statsToProcess.map((stat) =>
       this.buildExperience(matchId, stat, previousAverageByPlayerId),
     );
-    const created =
-      await this.postMatchExperienceRepository.createMany(experiencesToCreate);
-    return [...existing, ...created];
-  }
-
-  private async loadPreviousAverageRatings(
-    stats: MatchPlayerStat[],
-  ): Promise<Map<string, number | null>> {
-    const playerIds = [...new Set(stats.map((stat) => stat.player.id))];
-    const ratings = new Map<string, number | null>();
-    await Promise.all(
-      playerIds.map(async (playerId) => {
-        const playerStats =
-          await this.playerStatsRepository.findByPlayerId(playerId);
-        ratings.set(playerId, playerStats?.averageRating ?? null);
-      }),
+    const created = await this.postMatchExperienceRepository.createMany(
+      experiencesToCreate,
+      options,
     );
-    return ratings;
+    return [...existing, ...created];
   }
 
   private buildExperience(

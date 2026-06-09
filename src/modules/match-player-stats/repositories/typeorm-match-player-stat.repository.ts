@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { DataSource, Repository } from 'typeorm';
+import { RepositoryOptions } from '../../../common/database/repository-options';
+import { getTypeOrmRepository } from '../../../common/database/typeorm-repository.util';
 import { MatchStatus } from '../../match/enums/match-status.enum';
 import { MatchPlayerStat } from '../entities/match-player-stat.entity';
 import { TournamentHighlightPlayerRow } from '../types/tournament-highlight-player-row.type';
@@ -17,20 +19,44 @@ export class TypeOrmMatchPlayerStatRepository
     this.repository = this.dataSource.getRepository(MatchPlayerStat);
   }
 
-  async create(stat: MatchPlayerStat): Promise<MatchPlayerStat> {
-    return this.repository.save(stat);
+  async create(
+    stat: MatchPlayerStat,
+    options?: RepositoryOptions,
+  ): Promise<MatchPlayerStat> {
+    return getTypeOrmRepository(this.dataSource, MatchPlayerStat, options).save(
+      stat,
+    );
   }
 
-  async createMany(stats: MatchPlayerStat[]): Promise<MatchPlayerStat[]> {
-    return this.repository.save(stats);
+  async createMany(
+    stats: MatchPlayerStat[],
+    options?: RepositoryOptions,
+  ): Promise<MatchPlayerStat[]> {
+    if (stats.length === 0) {
+      return [];
+    }
+    return getTypeOrmRepository(this.dataSource, MatchPlayerStat, options).save(
+      stats,
+    );
   }
 
-  async saveMany(stats: MatchPlayerStat[]): Promise<MatchPlayerStat[]> {
-    return this.repository.save(stats);
+  async saveMany(
+    stats: MatchPlayerStat[],
+    options?: RepositoryOptions,
+  ): Promise<MatchPlayerStat[]> {
+    if (stats.length === 0) {
+      return [];
+    }
+    return getTypeOrmRepository(this.dataSource, MatchPlayerStat, options).save(
+      stats,
+    );
   }
 
-  async findByMatchId(matchId: string): Promise<MatchPlayerStat[]> {
-    return this.repository.find({
+  async findByMatchId(
+    matchId: string,
+    options?: RepositoryOptions,
+  ): Promise<MatchPlayerStat[]> {
+    return getTypeOrmRepository(this.dataSource, MatchPlayerStat, options).find({
       where: { match: { id: matchId } },
       relations: ['match', 'player', 'team'],
     });
@@ -49,8 +75,11 @@ export class TypeOrmMatchPlayerStatRepository
     });
   }
 
-  async findByMatchIdWhereDidPlay(matchId: string): Promise<MatchPlayerStat[]> {
-    return this.repository.find({
+  async findByMatchIdWhereDidPlay(
+    matchId: string,
+    options?: RepositoryOptions,
+  ): Promise<MatchPlayerStat[]> {
+    return getTypeOrmRepository(this.dataSource, MatchPlayerStat, options).find({
       where: {
         match: { id: matchId },
         didPlay: true,

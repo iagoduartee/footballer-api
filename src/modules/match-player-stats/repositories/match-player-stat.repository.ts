@@ -1,18 +1,34 @@
+import { RepositoryOptions } from '../../../common/database/repository-options';
 import { MatchPlayerStat } from '../entities/match-player-stat.entity';
 import { TournamentHighlightPlayerRow } from '../types/tournament-highlight-player-row.type';
 import { TournamentPlayerParticipantRow } from '../types/tournament-player-participant-row.type';
 import { TournamentRankingRow } from '../types/tournament-ranking-row.type';
 
 export abstract class MatchPlayerStatRepository {
-  abstract create(stat: MatchPlayerStat): Promise<MatchPlayerStat>;
-  abstract createMany(stats: MatchPlayerStat[]): Promise<MatchPlayerStat[]>;
-  abstract saveMany(stats: MatchPlayerStat[]): Promise<MatchPlayerStat[]>;
-  abstract findByMatchId(matchId: string): Promise<MatchPlayerStat[]>;
+  abstract create(
+    stat: MatchPlayerStat,
+    options?: RepositoryOptions,
+  ): Promise<MatchPlayerStat>;
+  abstract createMany(
+    stats: MatchPlayerStat[],
+    options?: RepositoryOptions,
+  ): Promise<MatchPlayerStat[]>;
+  abstract saveMany(
+    stats: MatchPlayerStat[],
+    options?: RepositoryOptions,
+  ): Promise<MatchPlayerStat[]>;
+  abstract findByMatchId(
+    matchId: string,
+    options?: RepositoryOptions,
+  ): Promise<MatchPlayerStat[]>;
   abstract findByMatchIdAndPlayerId(
     matchId: string,
     playerId: string,
   ): Promise<MatchPlayerStat | null>;
-  abstract findByMatchIdWhereDidPlay(matchId: string): Promise<MatchPlayerStat[]>;
+  abstract findByMatchIdWhereDidPlay(
+    matchId: string,
+    options?: RepositoryOptions,
+  ): Promise<MatchPlayerStat[]>;
   abstract findByMatchIdWhereIsMvp(matchId: string): Promise<MatchPlayerStat | null>;
   abstract findByMatchIdAndTeamIdWhereDidPlay(
     matchId: string,

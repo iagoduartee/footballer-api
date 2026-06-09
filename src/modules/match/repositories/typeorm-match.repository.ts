@@ -3,10 +3,11 @@ import {
   DataSource,
   IsNull,
   LessThanOrEqual,
-  MoreThanOrEqual,
   Not,
   Repository,
 } from 'typeorm';
+import { RepositoryOptions } from '../../../common/database/repository-options';
+import { getTypeOrmRepository } from '../../../common/database/typeorm-repository.util';
 import { Match } from '../entities/match.entity';
 import { MatchStatus } from '../enums/match-status.enum';
 import { MatchRepository } from './match.repository';
@@ -19,16 +20,16 @@ export class TypeOrmMatchRepository implements MatchRepository {
     this.repository = this.dataSource.getRepository(Match);
   }
 
-  async create(match: Match): Promise<Match> {
-    return this.repository.save(match);
+  async create(match: Match, options?: RepositoryOptions): Promise<Match> {
+    return getTypeOrmRepository(this.dataSource, Match, options).save(match);
   }
 
-  async save(match: Match): Promise<Match> {
-    return this.repository.save(match);
+  async save(match: Match, options?: RepositoryOptions): Promise<Match> {
+    return getTypeOrmRepository(this.dataSource, Match, options).save(match);
   }
 
-  async findById(id: string): Promise<Match | null> {
-    return this.repository.findOne({
+  async findById(id: string, options?: RepositoryOptions): Promise<Match | null> {
+    return getTypeOrmRepository(this.dataSource, Match, options).findOne({
       where: { id },
       relations: [
         'tournament',
@@ -67,7 +68,6 @@ export class TypeOrmMatchRepository implements MatchRepository {
       where: {
         tournament: { id: tournamentId },
         status: MatchStatus.CREATED,
-        matchDate: MoreThanOrEqual(new Date()),
       },
       relations: ['tournament', 'teamA', 'teamA.coach', 'teamB', 'teamB.coach'],
       order: { matchDate: 'ASC' },

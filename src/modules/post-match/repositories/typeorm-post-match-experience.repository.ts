@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { DataSource, IsNull, Repository } from 'typeorm';
+import { RepositoryOptions } from '../../../common/database/repository-options';
+import { getTypeOrmRepository } from '../../../common/database/typeorm-repository.util';
 import { PostMatchExperience } from '../entities/post-match-experience.entity';
 import { PostMatchExperienceRepository } from './post-match-experience.repository';
 
@@ -15,15 +17,27 @@ export class TypeOrmPostMatchExperienceRepository
 
   async createMany(
     experiences: PostMatchExperience[],
+    options?: RepositoryOptions,
   ): Promise<PostMatchExperience[]> {
     if (experiences.length === 0) {
       return [];
     }
-    return this.repository.save(experiences);
+    return getTypeOrmRepository(
+      this.dataSource,
+      PostMatchExperience,
+      options,
+    ).save(experiences);
   }
 
-  async findByMatchId(matchId: string): Promise<PostMatchExperience[]> {
-    return this.repository.find({
+  async findByMatchId(
+    matchId: string,
+    options?: RepositoryOptions,
+  ): Promise<PostMatchExperience[]> {
+    return getTypeOrmRepository(
+      this.dataSource,
+      PostMatchExperience,
+      options,
+    ).find({
       where: { match: { id: matchId } },
       relations: ['player', 'match'],
     });
