@@ -7,6 +7,11 @@ import { MatchPlayerStat } from '../entities/match-player-stat.entity';
 import { TournamentHighlightPlayerRow } from '../types/tournament-highlight-player-row.type';
 import { TournamentPlayerParticipantRow } from '../types/tournament-player-participant-row.type';
 import { TournamentRankingRow } from '../types/tournament-ranking-row.type';
+import { TournamentTeamCardTotalsRow } from '../types/tournament-team-card-totals-row.type';
+import {
+  PlayerMediaCardTeamRow,
+  PlayerTeamStatsRow,
+} from '../types/player-team-stats-row.type';
 import { MatchPlayerStatRepository } from './match-player-stat.repository';
 
 @Injectable()
@@ -490,6 +495,118 @@ export class TypeOrmMatchPlayerStatRepository
       .limit(1)
       .getRawOne<{ teamId: string; teamName: string }>();
     return row ?? null;
+  }
+
+  async findTeamCardTotalsByTournamentId(
+    tournamentId: string,
+  ): Promise<TournamentTeamCardTotalsRow[]> {
+    const rows = await this.repository
+      .createQueryBuilder('stat')
+      .innerJoin('stat.match', 'match')
+      .innerJoin('stat.team', 'team')
+      .select('team.id', 'teamId')
+      .addSelect('COALESCE(SUM(stat.yellow_cards), 0)', 'yellowCards')
+      .addSelect('COALESCE(SUM(stat.red_cards), 0)', 'redCards')
+      .where('match.tournament_id = :tournamentId', { tournamentId })
+      .andWhere('match.status = :status', { status: MatchStatus.FINISHED })
+      .groupBy('team.id')
+      .getRawMany<{ teamId: string; yellowCards: string; redCards: string }>();
+    return rows.map((row) => ({
+      teamId: row.teamId,
+      yellowCards: Number(row.yellowCards),
+      redCards: Number(row.redCards),
+    }));
+  }
+
+  async findMediaCardTeamsByPlayerId(
+    playerId: string,
+  ): Promise<PlayerMediaCardTeamRow[]> {
+    const rows = await this.repository
+      .createQueryBuilder('stat')
+      .innerJoin('stat.match', 'match')
+      .innerJoin('stat.team', 'team')
+      .select('team.id', 'teamId')
+      .addSelect('team.name', 'teamName')
+      .addSelect('team.primary_color', 'primaryColor')
+      .addSelect('team.secondary_color', 'secondaryColor')
+      .addSelect('team.accent_color', 'accentColor')
+      .addSelect('COUNT(*)', 'matchesPlayed')
+      .where('stat.player_id = :playerId', { playerId })
+      .andWhere('stat.did_play = :didPlay', { didPlay: true })
+      .andWhere('match.status = :status', { status: MatchStatus.FINISHED })
+      .andWhere('match.team_a_score IS NOT NULL')
+      .andWhere('match.team_b_score IS NOT NULL')
+      .groupBy('team.id')
+      .addGroupBy('team.name')
+      .addGroupBy('team.primary_color')
+      .addGroupBy('team.secondary_color')
+      .addGroupBy('team.accent_color')
+      .orderBy('"matchesPlayed"', 'DESC')
+      .addOrderBy('team.name', 'ASC')
+      .getRawMany<{
+        teamId: string;
+        teamName: string;
+        primaryColor: string | null;
+        secondaryColor: string | null;
+        accentColor: string | null;
+        matchesPlayed: string;
+      }>();
+    return rows.map((row) => ({
+      teamId: row.teamId,
+      teamName: row.teamName,
+      primaryColor: row.primaryColor,
+      secondaryColor: row.secondaryColor,
+      accentColor: row.accentColor,
+      matchesPlayed: Number(row.matchesPlayed),
+    }));
+  }
+
+  async aggregateStatsByPlayerIdAndTeamId(
+    playerId: string,
+    teamId: string,
+  ): Promise<PlayerTeamStatsRow | null> {
+    const row = await this.repository
+      .createQueryBuilder('stat')
+      .innerJoin('stat.match', 'match')
+      .select('COUNT(*)', 'matchesPlayed')
+      .addSelect('COALESCE(SUM(stat.goals), 0)', 'totalGoals')
+      .addSelect('COALESCE(SUM(stat.assists), 0)', 'totalAssists')
+      .addSelect('COALESCE(SUM(CASE WHEN stat.is_mvp THEN 1 ELSE 0 END), 0)', 'mvpCount')
+      .addSelect('COALESCE(SUM(stat.system_rating), 0)', 'ratingSum')
+      .addSelect(
+        'COALESCE(SUM(CASE WHEN stat.system_rating IS NOT NULL THEN 1 ELSE 0 END), 0)',
+        'ratingCount',
+      )
+      .addSelect('MAX(stat.system_rating)', 'bestRating')
+      .where('stat.player_id = :playerId', { playerId })
+      .andWhere('stat.team_id = :teamId', { teamId })
+      .andWhere('stat.did_play = :didPlay', { didPlay: true })
+      .andWhere('match.status = :status', { status: MatchStatus.FINISHED })
+      .andWhere('match.team_a_score IS NOT NULL')
+      .andWhere('match.team_b_score IS NOT NULL')
+      .getRawOne<{
+        matchesPlayed: string;
+        totalGoals: string;
+        totalAssists: string;
+        mvpCount: string;
+        ratingSum: string;
+        ratingCount: string;
+        bestRating: string | null;
+      }>();
+    if (!row || Number(row.matchesPlayed) === 0) {
+      return null;
+    }
+    const ratingCount = Number(row.ratingCount);
+    const ratingSum = Number(row.ratingSum);
+    return {
+      matchesPlayed: Number(row.matchesPlayed),
+      totalGoals: Number(row.totalGoals),
+      totalAssists: Number(row.totalAssists),
+      mvpCount: Number(row.mvpCount),
+      averageRating:
+        ratingCount > 0 ? Number((ratingSum / ratingCount).toFixed(2)) : null,
+      bestRating: row.bestRating != null ? Number(row.bestRating) : null,
+    };
   }
 
   private buildFinishedByPlayerIdWhereDidPlayQuery(playerId: string) {

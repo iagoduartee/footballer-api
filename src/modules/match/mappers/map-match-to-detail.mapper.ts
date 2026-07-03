@@ -12,5 +12,7 @@ export function mapMatchToDetailDto(match: Match): MatchDetailDto {
   dto.teamAScore = match.teamAScore;
   dto.teamBScore = match.teamBScore;
   dto.status = match.status;
+  dto.roundId = match.round?.id ?? null;
+  dto.roundNumber = match.round?.roundNumber ?? null;
   return dto;
 }

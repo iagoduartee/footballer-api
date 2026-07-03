@@ -1,8 +1,9 @@
-import { IsUUID } from 'class-validator';
+import { IsOptional, IsUUID, ValidateIf } from 'class-validator';
 
 export class FinishTournamentAsOrganizerDto {
+  @ValidateIf((input: FinishTournamentAsOrganizerDto) => input.championTeamId != null)
   @IsUUID()
-  championTeamId: string;
+  championTeamId?: string;
 
   @IsUUID()
   bestPlayerId: string;

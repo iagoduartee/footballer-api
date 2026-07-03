@@ -20,6 +20,7 @@ import { FinalizeMatchAsOrganizerUseCase } from './use-cases/finalize-match-as-o
 import { FindMatchByIdUseCase } from './use-cases/find-match-by-id.usecase';
 import { GetMatchFinalizationContextAsOrganizerUseCase } from './use-cases/get-match-finalization-context-as-organizer.usecase';
 import { GetMatchPageDetailUseCase } from './use-cases/get-match-page-detail.usecase';
+import { UpdateMatchScheduleAsOrganizerUseCase } from './use-cases/update-match-schedule-as-organizer.usecase';
 
 @Module({
   imports: [
@@ -44,6 +45,7 @@ import { GetMatchPageDetailUseCase } from './use-cases/get-match-page-detail.use
     GetMatchPageDetailUseCase,
     FinalizeMatchAsOrganizerUseCase,
     CancelMatchAsOrganizerUseCase,
+    UpdateMatchScheduleAsOrganizerUseCase,
     {
       provide: MatchRepository,
       useClass: TypeOrmMatchRepository,

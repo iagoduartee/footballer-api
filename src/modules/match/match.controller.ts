@@ -4,6 +4,7 @@ import {
   Get,
   Param,
   ParseUUIDPipe,
+  Patch,
   Post,
   UseGuards,
 } from '@nestjs/common';
@@ -16,6 +17,7 @@ import { FinalizeMatchAsOrganizerDto } from './dto/finalize-match-as-organizer.d
 import { MatchFinalizationContextDto } from './dto/match-finalization-context.dto';
 import { MatchDetailDto } from './dto/match-detail.dto';
 import { MatchPageDetailDto } from './dto/match-page-detail.dto';
+import { UpdateMatchScheduleDto } from './dto/update-match-schedule.dto';
 import { MatchService } from './match.service';
 
 @Controller('matches')
@@ -62,6 +64,16 @@ export class MatchController {
     @Param('matchId', ParseUUIDPipe) matchId: string,
   ): Promise<MatchDetailDto> {
     return this.matchService.cancelAsOrganizer(userId, matchId);
+  }
+
+  @Patch('organizer/:matchId/schedule')
+  @UseGuards(JwtAuthGuard)
+  async updateScheduleAsOrganizer(
+    @CurrentUserId() userId: string,
+    @Param('matchId', ParseUUIDPipe) matchId: string,
+    @Body() body: UpdateMatchScheduleDto,
+  ): Promise<MatchDetailDto> {
+    return this.matchService.updateScheduleAsOrganizer(userId, matchId, body);
   }
 
   @Get(':id/detail')

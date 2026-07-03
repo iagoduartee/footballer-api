@@ -1,11 +1,13 @@
 import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { CompetitionOrganizerRepository } from '../../competition-organizer/repositories/competition-organizer.repository';
 import { MatchRepository } from '../../match/repositories/match.repository';
-import { MatchStatus } from '../../match/enums/match-status.enum';
 import { RegistrationStatus } from '../../team-registration/enums/registration-status.enum';
 import { TeamRegistrationRepository } from '../../team-registration/repositories/team-registration.repository';
 import { TournamentStatus } from '../enums/tournament-status.enum';
+import { TournamentType } from '../enums/tournament-type.enum';
+import { LeagueFormat } from '../enums/league-format.enum';
 import { TournamentRepository } from '../repositories/tournament.repository';
+import { GenerateLeagueFixturesUseCase } from './generate-league-fixtures.usecase';
 import { StartTournamentAsOrganizerUseCase } from './start-tournament-as-organizer.usecase';
 
 describe('StartTournamentAsOrganizerUseCase', () => {
@@ -24,6 +26,9 @@ describe('StartTournamentAsOrganizerUseCase', () => {
   const matchRepositoryMock = {
     countByTournamentIds: jest.fn(),
   };
+  const generateLeagueFixturesUseCaseMock = {
+    execute: jest.fn(),
+  };
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -32,6 +37,7 @@ describe('StartTournamentAsOrganizerUseCase', () => {
       tournamentRepositoryMock as unknown as TournamentRepository,
       teamRegistrationRepositoryMock as unknown as TeamRegistrationRepository,
       matchRepositoryMock as unknown as MatchRepository,
+      generateLeagueFixturesUseCaseMock as unknown as GenerateLeagueFixturesUseCase,
     );
   });
 
@@ -48,12 +54,14 @@ describe('StartTournamentAsOrganizerUseCase', () => {
     );
   });
 
-  it('starts tournament when requirements are met', async () => {
+  it('starts league tournament and generates fixtures', async () => {
     competitionOrganizerRepositoryMock.findByOwnerUserId.mockResolvedValue({ id: 'org-1' });
     const tournament = {
       id: 't-1',
       name: 'Copa',
       status: TournamentStatus.UPCOMING,
+      type: TournamentType.LEAGUE,
+      leagueFormat: LeagueFormat.SINGLE_LEG,
       organizer: { id: 'org-1', name: 'Org' },
       startDate: new Date(),
       endDate: new Date(),
@@ -68,11 +76,12 @@ describe('StartTournamentAsOrganizerUseCase', () => {
       { status: RegistrationStatus.APPROVED },
       { status: RegistrationStatus.APPROVED },
     ]);
-    matchRepositoryMock.countByTournamentIds.mockResolvedValue(new Map([['t-1', 1]]));
     tournamentRepositoryMock.save.mockImplementation(async (value) => value);
 
     const result = await useCase.executeByUserId('user-1', 't-1');
 
+    expect(generateLeagueFixturesUseCaseMock.execute).toHaveBeenCalledWith(tournament);
+    expect(matchRepositoryMock.countByTournamentIds).not.toHaveBeenCalled();
     expect(result.status).toBe(TournamentStatus.IN_PROGRESS);
     expect(tournamentRepositoryMock.save).toHaveBeenCalled();
   });

@@ -10,6 +10,7 @@ import { PostMatchService } from './post-match.service';
 import { PostMatchExperienceRepository } from './repositories/post-match-experience.repository';
 import { TypeOrmPostMatchExperienceRepository } from './repositories/typeorm-post-match-experience.repository';
 import { CreatePostMatchExperiencesForFinishedMatchUseCase } from './use-cases/create-post-match-experiences-for-finished-match.usecase';
+import { BuildPostMatchExperienceDtoUseCase } from './use-cases/build-post-match-experience-dto.usecase';
 import { GetLatestUnseenPostMatchExperienceUseCase } from './use-cases/get-latest-unseen-post-match-experience.usecase';
 import { MarkPostMatchExperienceSeenUseCase } from './use-cases/mark-post-match-experience-seen.usecase';
 
@@ -26,6 +27,7 @@ import { MarkPostMatchExperienceSeenUseCase } from './use-cases/mark-post-match-
   providers: [
     PostMatchService,
     CreatePostMatchExperiencesForFinishedMatchUseCase,
+    BuildPostMatchExperienceDtoUseCase,
     GetLatestUnseenPostMatchExperienceUseCase,
     MarkPostMatchExperienceSeenUseCase,
     {
@@ -36,6 +38,7 @@ import { MarkPostMatchExperienceSeenUseCase } from './use-cases/mark-post-match-
   exports: [
     PostMatchExperienceRepository,
     CreatePostMatchExperiencesForFinishedMatchUseCase,
+    BuildPostMatchExperienceDtoUseCase,
   ],
 })
 export class PostMatchModule {}

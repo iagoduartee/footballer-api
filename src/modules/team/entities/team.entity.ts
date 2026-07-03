@@ -28,6 +28,15 @@ export class Team {
   @Column({ name: 'about', type: 'text', nullable: true })
   about: string | null;
 
+  @Column({ name: 'primary_color', type: 'varchar', length: 7, nullable: true })
+  primaryColor: string | null;
+
+  @Column({ name: 'secondary_color', type: 'varchar', length: 7, nullable: true })
+  secondaryColor: string | null;
+
+  @Column({ name: 'accent_color', type: 'varchar', length: 7, nullable: true })
+  accentColor: string | null;
+
   @ManyToOne(() => User, { nullable: false })
   @JoinColumn({ name: 'owner_user_id', referencedColumnName: 'id' })
   owner: User;

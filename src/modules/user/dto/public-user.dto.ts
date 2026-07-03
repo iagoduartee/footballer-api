@@ -13,4 +13,5 @@ export class PublicUserDto {
   city: string | null;
   state: BrazilianState | null;
   about: string | null;
+  isBanned: boolean;
 }

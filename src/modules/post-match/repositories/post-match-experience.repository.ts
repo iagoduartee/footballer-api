@@ -13,6 +13,9 @@ export abstract class PostMatchExperienceRepository {
   abstract findLatestUnseenByPlayerId(
     playerId: string,
   ): Promise<PostMatchExperience | null>;
+  abstract findLatestByPlayerId(
+    playerId: string,
+  ): Promise<PostMatchExperience | null>;
   abstract findById(id: string): Promise<PostMatchExperience | null>;
   abstract markSeen(id: string, seenAt: Date): Promise<void>;
 }

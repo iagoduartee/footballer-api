@@ -10,6 +10,7 @@ import { TeamRegistrationRepository } from '../../team-registration/repositories
 import { TeamRepository } from '../../team/repositories/team.repository';
 import { TournamentRepository } from '../../tournament/repositories/tournament.repository';
 import { assertTournamentAllowsMatchScheduling } from '../../tournament/utils/tournament-lifecycle.util';
+import { TournamentType } from '../../tournament/enums/tournament-type.enum';
 import { CreateTournamentMatchDto } from '../dto/create-tournament-match.dto';
 import { MatchDetailDto } from '../dto/match-detail.dto';
 import { Match } from '../entities/match.entity';
@@ -47,6 +48,11 @@ export class CreateTournamentMatchAsOrganizerUseCase {
       );
     }
     assertTournamentAllowsMatchScheduling(tournament.status);
+    if (tournament.type === TournamentType.LEAGUE) {
+      throw new BadRequestException(
+        'League tournaments generate fixtures automatically. Schedule existing matches instead.',
+      );
+    }
     if (input.teamAId === input.teamBId) {
       throw new BadRequestException('teamAId and teamBId must be different');
     }

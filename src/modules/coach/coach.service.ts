@@ -1,5 +1,6 @@
 import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import { CreateTeamAsCoachDto } from '../team/dto/create-team-as-coach.dto';
+import { UpdateTeamBrandingAsCoachDto } from '../team/dto/update-team-branding-as-coach.dto';
 import { TeamCreatedDto } from '../team/dto/team-created.dto';
 import { TeamDetailWithPlayersDto } from '../team/dto/team-detail-with-players.dto';
 import { TeamService } from '../team/team.service';
@@ -124,6 +125,13 @@ export class CoachService {
   async getMyTeamByCoachUserId(userId: string): Promise<TeamDetailWithPlayersDto> {
     const coach = await this.findCoachProfileByUserId(userId);
     return this.getMyTeamByCoachProfileId(coach.id);
+  }
+
+  async updateTeamBrandingAsCoachByUserId(
+    userId: string,
+    input: UpdateTeamBrandingAsCoachDto,
+  ): Promise<TeamDetailWithPlayersDto> {
+    return this.teamService.updateTeamBrandingAsCoachByUserId(userId, input);
   }
 
   async createTeamAsCoachByUserId(

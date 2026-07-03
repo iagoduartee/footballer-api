@@ -114,4 +114,28 @@ describe('CreateTeamUseCase', () => {
     expect(result.state).toBe(BrazilianState.RJ);
     expect(result.about).toBe('Clube amador fundado em 2010.');
   });
+
+  it('creates team with optional branding colors', async () => {
+    (teamRepository.create as jest.Mock).mockImplementation((team) =>
+      Promise.resolve({
+        ...team,
+        id: 'team-id',
+      }),
+    );
+
+    await useCase.executeForCoachUser(coachUserId, {
+      name: 'FC Porto',
+      primaryColor: '#1D4ED8',
+      secondaryColor: null,
+      accentColor: '#FFFFFF',
+    });
+
+    expect(teamRepository.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        primaryColor: '#1D4ED8',
+        secondaryColor: null,
+        accentColor: '#FFFFFF',
+      }),
+    );
+  });
 });

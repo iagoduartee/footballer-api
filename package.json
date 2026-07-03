@@ -21,7 +21,8 @@
     "typeorm": "typeorm-ts-node-commonjs",
     "migration:run": "npm run typeorm -- -d src/data-source.ts migration:run",
     "migration:revert": "npm run typeorm -- -d src/data-source.ts migration:revert",
-    "migration:generate": "npm run typeorm -- -d src/data-source.ts migration:generate"
+    "migration:generate": "npm run typeorm -- -d src/data-source.ts migration:generate",
+    "promote-admin": "ts-node scripts/promote-user-to-admin.ts"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",

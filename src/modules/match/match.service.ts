@@ -4,12 +4,14 @@ import { FinalizeMatchAsOrganizerDto } from './dto/finalize-match-as-organizer.d
 import { MatchFinalizationContextDto } from './dto/match-finalization-context.dto';
 import { MatchDetailDto } from './dto/match-detail.dto';
 import { MatchPageDetailDto } from './dto/match-page-detail.dto';
+import { UpdateMatchScheduleDto } from './dto/update-match-schedule.dto';
 import { CancelMatchAsOrganizerUseCase } from './use-cases/cancel-match-as-organizer.usecase';
 import { CreateTournamentMatchAsOrganizerUseCase } from './use-cases/create-tournament-match-as-organizer.usecase';
 import { FinalizeMatchAsOrganizerUseCase } from './use-cases/finalize-match-as-organizer.usecase';
 import { FindMatchByIdUseCase } from './use-cases/find-match-by-id.usecase';
 import { GetMatchFinalizationContextAsOrganizerUseCase } from './use-cases/get-match-finalization-context-as-organizer.usecase';
 import { GetMatchPageDetailUseCase } from './use-cases/get-match-page-detail.usecase';
+import { UpdateMatchScheduleAsOrganizerUseCase } from './use-cases/update-match-schedule-as-organizer.usecase';
 
 @Injectable()
 export class MatchService {
@@ -19,6 +21,7 @@ export class MatchService {
     private readonly getMatchFinalizationContextAsOrganizerUseCase: GetMatchFinalizationContextAsOrganizerUseCase,
     private readonly finalizeMatchAsOrganizerUseCase: FinalizeMatchAsOrganizerUseCase,
     private readonly cancelMatchAsOrganizerUseCase: CancelMatchAsOrganizerUseCase,
+    private readonly updateMatchScheduleAsOrganizerUseCase: UpdateMatchScheduleAsOrganizerUseCase,
     private readonly getMatchPageDetailUseCase: GetMatchPageDetailUseCase,
   ) {}
 
@@ -69,5 +72,17 @@ export class MatchService {
 
   async cancelAsOrganizer(userId: string, matchId: string): Promise<MatchDetailDto> {
     return this.cancelMatchAsOrganizerUseCase.executeByUserId(userId, matchId);
+  }
+
+  async updateScheduleAsOrganizer(
+    userId: string,
+    matchId: string,
+    input: UpdateMatchScheduleDto,
+  ): Promise<MatchDetailDto> {
+    return this.updateMatchScheduleAsOrganizerUseCase.executeByUserId(
+      userId,
+      matchId,
+      input,
+    );
   }
 }

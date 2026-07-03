@@ -6,6 +6,7 @@ import { GetMyTeamByCoachProfileIdUseCase } from './use-cases/get-my-team-by-coa
 import { GetMyTeamUseCase } from './use-cases/get-my-team.usecase';
 import { GetTeamMembersUseCase } from './use-cases/get-team-members.usecase';
 import { GetTeamWithRosterUseCase } from './use-cases/get-team-with-roster.usecase';
+import { UpdateTeamBrandingAsCoachUseCase } from './use-cases/update-team-branding-as-coach.usecase';
 
 describe('TeamService', () => {
   let service: TeamService;
@@ -37,6 +38,10 @@ describe('TeamService', () => {
         {
           provide: GetTeamWithRosterUseCase,
           useValue: { execute: jest.fn() },
+        },
+        {
+          provide: UpdateTeamBrandingAsCoachUseCase,
+          useValue: { executeByUserId: jest.fn() },
         },
       ],
     }).compile();

@@ -29,6 +29,9 @@ export class LoginUserUseCase {
     if (!isPasswordValid) {
       throw new UnauthorizedException('Invalid email or password');
     }
+    if (user.isBanned) {
+      throw new UnauthorizedException('Conta desativada');
+    }
     const publicUser = mapUserToPublicDto(user);
     const profiles = await this.getUserLinkedProfilesUseCase.execute(
       publicUser.id,

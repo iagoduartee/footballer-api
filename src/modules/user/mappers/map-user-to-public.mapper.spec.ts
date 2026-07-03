@@ -16,8 +16,7 @@ describe('mapUserToPublicDto', () => {
       city: 'Rio de Janeiro',
       state: null,
       about: 'Bio text',
-      playerProfile: null,
-      coachProfile: null,
+      isBanned: false,
     } as User);
 
     expect(result).toEqual({
@@ -31,6 +30,7 @@ describe('mapUserToPublicDto', () => {
       city: 'Rio de Janeiro',
       state: null,
       about: 'Bio text',
+      isBanned: false,
     });
   });
 });

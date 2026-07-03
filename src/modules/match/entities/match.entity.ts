@@ -7,6 +7,7 @@ import {
 } from 'typeorm';
 import { Team } from '../../team/entities/team.entity';
 import { Tournament } from '../../tournament/entities/tournament.entity';
+import { TournamentRound } from '../../tournament/entities/tournament-round.entity';
 import { MatchStatus } from '../enums/match-status.enum';
 
 /** Persistence model for the `matches` table. */
@@ -26,6 +27,10 @@ export class Match {
   @ManyToOne(() => Team, { nullable: false })
   @JoinColumn({ name: 'team_b_id', referencedColumnName: 'id' })
   teamB: Team;
+
+  @ManyToOne(() => TournamentRound, { nullable: true })
+  @JoinColumn({ name: 'round_id', referencedColumnName: 'id' })
+  round: TournamentRound | null;
 
   @Column({ name: 'match_date', type: 'timestamp', nullable: true })
   matchDate: Date | null;

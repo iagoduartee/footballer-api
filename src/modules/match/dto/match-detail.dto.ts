@@ -11,4 +11,6 @@ export class MatchDetailDto {
   teamAScore: number | null;
   teamBScore: number | null;
   status: MatchStatus | null;
+  roundId: string | null;
+  roundNumber: number | null;
 }

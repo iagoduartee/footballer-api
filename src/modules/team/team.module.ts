@@ -13,6 +13,7 @@ import { GetMyTeamByCoachProfileIdUseCase } from './use-cases/get-my-team-by-coa
 import { GetMyTeamUseCase } from './use-cases/get-my-team.usecase';
 import { GetTeamMembersUseCase } from './use-cases/get-team-members.usecase';
 import { GetTeamWithRosterUseCase } from './use-cases/get-team-with-roster.usecase';
+import { UpdateTeamBrandingAsCoachUseCase } from './use-cases/update-team-branding-as-coach.usecase';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { GetTeamWithRosterUseCase } from './use-cases/get-team-with-roster.useca
     GetMyTeamByCoachProfileIdUseCase,
     GetTeamMembersUseCase,
     GetTeamWithRosterUseCase,
+    UpdateTeamBrandingAsCoachUseCase,
   ],
   exports: [ProfilesInfraModule, TeamService],
 })

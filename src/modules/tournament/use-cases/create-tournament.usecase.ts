@@ -8,6 +8,8 @@ import { CreateTournamentDto } from '../dto/create-tournament.dto';
 import { TournamentDetailDto } from '../dto/tournament-detail.dto';
 import { Tournament } from '../entities/tournament.entity';
 import { TournamentStatus } from '../enums/tournament-status.enum';
+import { LeagueFormat } from '../enums/league-format.enum';
+import { TournamentType } from '../enums/tournament-type.enum';
 import { mapTournamentToDetailDto } from '../mappers/map-tournament-to-detail.mapper';
 import { TournamentRepository } from '../repositories/tournament.repository';
 
@@ -45,6 +47,8 @@ export class CreateTournamentUseCase {
     tournament.endDate = endDate;
     tournament.organizer = organizer;
     tournament.status = input.status ?? TournamentStatus.UPCOMING;
+    tournament.type = input.type ?? TournamentType.LEAGUE;
+    tournament.leagueFormat = input.leagueFormat ?? LeagueFormat.SINGLE_LEG;
 
     const saved = await this.tournamentRepository.create(tournament);
 

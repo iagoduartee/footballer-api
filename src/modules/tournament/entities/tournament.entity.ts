@@ -10,7 +10,9 @@ import {
 import { CompetitionOrganizer } from '../../competition-organizer/entities/competition-organizer.entity';
 import { Team } from '../../team/entities/team.entity';
 import { BrazilianState } from '../enums/brazilian-state.enum';
+import { LeagueFormat } from '../enums/league-format.enum';
 import { TournamentStatus } from '../enums/tournament-status.enum';
+import { TournamentType } from '../enums/tournament-type.enum';
 
 /** Persistence model for the `tournaments` table. */
 @Entity({ name: 'tournaments' })
@@ -48,6 +50,24 @@ export class Tournament {
     default: TournamentStatus.UPCOMING,
   })
   status: TournamentStatus;
+
+  @Column({
+    name: 'type',
+    type: 'enum',
+    enum: TournamentType,
+    enumName: 'tournament_type',
+    default: TournamentType.LEAGUE,
+  })
+  type: TournamentType;
+
+  @Column({
+    name: 'league_format',
+    type: 'enum',
+    enum: LeagueFormat,
+    enumName: 'league_format',
+    default: LeagueFormat.SINGLE_LEG,
+  })
+  leagueFormat: LeagueFormat;
 
   @ManyToOne(() => Team, { nullable: true })
   @JoinColumn({ name: 'champion_team_id', referencedColumnName: 'id' })

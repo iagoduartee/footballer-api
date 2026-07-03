@@ -16,5 +16,6 @@ export function mapUserToPublicDto(user: User): PublicUserDto {
   dto.city = user.city;
   dto.state = user.state;
   dto.about = user.about;
+  dto.isBanned = user.isBanned ?? false;
   return dto;
 }

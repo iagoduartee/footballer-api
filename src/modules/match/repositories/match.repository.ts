@@ -4,6 +4,7 @@ import { MatchStatus } from '../enums/match-status.enum';
 
 export abstract class MatchRepository {
   abstract create(match: Match, options?: RepositoryOptions): Promise<Match>;
+  abstract createMany(matches: Match[], options?: RepositoryOptions): Promise<Match[]>;
   abstract save(match: Match, options?: RepositoryOptions): Promise<Match>;
   abstract findById(
     id: string,

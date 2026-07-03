@@ -10,6 +10,22 @@ export type TournamentGlobalSearchRow = {
   status: TournamentStatus;
 };
 
+export type TournamentListRow = {
+  id: string;
+  name: string;
+  city: string;
+  state: BrazilianState;
+  status: TournamentStatus;
+  organizerId: string;
+  organizerName: string;
+  createdAt: Date;
+};
+
+export type PaginatedTournamentsResult = {
+  items: TournamentListRow[];
+  total: number;
+};
+
 export abstract class TournamentRepository {
   abstract create(tournament: Tournament): Promise<Tournament>;
   abstract save(tournament: Tournament): Promise<Tournament>;
@@ -27,4 +43,11 @@ export abstract class TournamentRepository {
     limit: number,
   ): Promise<TournamentGlobalSearchRow[]>;
   abstract listForGlobal(limit: number): Promise<TournamentGlobalSearchRow[]>;
+  abstract countAll(): Promise<number>;
+  abstract countByStatus(status: TournamentStatus): Promise<number>;
+  abstract listPaginated(
+    page: number,
+    limit: number,
+    status?: TournamentStatus,
+  ): Promise<PaginatedTournamentsResult>;
 }

@@ -60,6 +60,23 @@ export class TypeOrmPostMatchExperienceRepository
     });
   }
 
+  async findLatestByPlayerId(
+    playerId: string,
+  ): Promise<PostMatchExperience | null> {
+    return this.repository.findOne({
+      where: { player: { id: playerId } },
+      relations: [
+        'player',
+        'player.user',
+        'match',
+        'match.teamA',
+        'match.teamB',
+        'match.tournament',
+      ],
+      order: { createdAt: 'DESC' },
+    });
+  }
+
   async findById(id: string): Promise<PostMatchExperience | null> {
     return this.repository.findOne({
       where: { id },

@@ -49,6 +49,6 @@ const DEFAULT_ACCESS_TOKEN_EXPIRES_IN_SECONDS = 60 * 60 * 24 * 7;
       useClass: TypeOrmCompetitionOrganizerRepository,
     },
   ],
-  exports: [JwtAuthGuard, OptionalJwtAuthGuard, JwtModule],
+  exports: [JwtAuthGuard, OptionalJwtAuthGuard, JwtModule, GetUserLinkedProfilesUseCase],
 })
 export class AuthModule {}

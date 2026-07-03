@@ -51,4 +51,7 @@ export class User {
 
   @Column({ name: 'about', type: 'text', nullable: true })
   about: string | null;
+
+  @Column({ name: 'is_banned', type: 'boolean', default: false })
+  isBanned: boolean;
 }

@@ -4,6 +4,7 @@ import { escapeLikePattern } from '../../../common/database/escape-like-pattern'
 import { Tournament } from '../entities/tournament.entity';
 import { TournamentStatus } from '../enums/tournament-status.enum';
 import {
+  PaginatedTournamentsResult,
   TournamentGlobalSearchRow,
   TournamentRepository,
 } from './tournament.repository';
@@ -120,5 +121,45 @@ export class TypeOrmTournamentRepository implements TournamentRepository {
       .orderBy('tournament.name', 'ASC')
       .take(limit)
       .getRawMany<TournamentGlobalSearchRow>();
+  }
+
+  async countAll(): Promise<number> {
+    return this.repository.count();
+  }
+
+  async countByStatus(status: TournamentStatus): Promise<number> {
+    return this.repository.count({ where: { status } });
+  }
+
+  async listPaginated(
+    page: number,
+    limit: number,
+    status?: TournamentStatus,
+  ): Promise<PaginatedTournamentsResult> {
+    const qb = this.repository
+      .createQueryBuilder('tournament')
+      .innerJoin('tournament.organizer', 'organizer')
+      .select('tournament.id', 'id')
+      .addSelect('tournament.name', 'name')
+      .addSelect('tournament.city', 'city')
+      .addSelect('tournament.state', 'state')
+      .addSelect('tournament.status', 'status')
+      .addSelect('organizer.id', 'organizerId')
+      .addSelect('organizer.name', 'organizerName')
+      .addSelect('tournament.created_at', 'createdAt');
+
+    if (status) {
+      qb.andWhere('tournament.status = :status', { status });
+    }
+
+    const total = await qb.getCount();
+    const items = await qb
+      .orderBy('tournament.created_at', 'DESC')
+      .addOrderBy('tournament.name', 'ASC')
+      .skip((page - 1) * limit)
+      .take(limit)
+      .getRawMany<PaginatedTournamentsResult['items'][number]>();
+
+    return { items, total };
   }
 }

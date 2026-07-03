@@ -6,6 +6,9 @@ export function mapTeamToSummaryDto(team: Team): TeamSummaryDto {
   const dto = new TeamSummaryDto();
   dto.id = team.id;
   dto.name = team.name;
+  dto.primaryColor = team.primaryColor;
+  dto.secondaryColor = team.secondaryColor;
+  dto.accentColor = team.accentColor;
   const coachSummary = new CoachSummaryDto();
   coachSummary.id = team.coach.id;
   coachSummary.name = team.coach.user.name;

@@ -7,7 +7,9 @@ import {
   IsString,
 } from 'class-validator';
 import { BrazilianState } from '../enums/brazilian-state.enum';
+import { LeagueFormat } from '../enums/league-format.enum';
 import { TournamentStatus } from '../enums/tournament-status.enum';
+import { TournamentType } from '../enums/tournament-type.enum';
 
 export class CreateTournamentDto {
   @IsString()
@@ -35,4 +37,12 @@ export class CreateTournamentDto {
   @IsOptional()
   @IsEnum(TournamentStatus)
   status?: TournamentStatus;
+
+  @IsOptional()
+  @IsEnum(TournamentType)
+  type?: TournamentType;
+
+  @IsOptional()
+  @IsEnum(LeagueFormat)
+  leagueFormat?: LeagueFormat;
 }

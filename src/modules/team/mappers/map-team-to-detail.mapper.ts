@@ -10,6 +10,9 @@ export function mapTeamToDetailDto(team: Team): TeamDetailDto {
   dto.city = team.city;
   dto.state = team.state;
   dto.about = team.about;
+  dto.primaryColor = team.primaryColor;
+  dto.secondaryColor = team.secondaryColor;
+  dto.accentColor = team.accentColor;
   dto.owner = mapUserToPublicDto(team.owner);
   dto.coach = mapCoachProfileToDetailDto(team.coach);
   return dto;

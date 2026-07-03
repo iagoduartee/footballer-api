@@ -16,9 +16,11 @@ import { TeamRegistrationRepository } from '../../team-registration/repositories
 import { FinishTournamentAsOrganizerDto } from '../dto/finish-tournament-as-organizer.dto';
 import { TournamentDetailDto } from '../dto/tournament-detail.dto';
 import { TournamentStatus } from '../enums/tournament-status.enum';
+import { TournamentType } from '../enums/tournament-type.enum';
 import { mapTournamentToDetailDto } from '../mappers/map-tournament-to-detail.mapper';
 import { TournamentRepository } from '../repositories/tournament.repository';
 import { GenerateTournamentAwardsUseCase } from './generate-tournament-awards.usecase';
+import { GetTournamentStandingsUseCase } from './get-tournament-standings.usecase';
 
 @Injectable()
 export class FinishTournamentAsOrganizerUseCase {
@@ -32,6 +34,7 @@ export class FinishTournamentAsOrganizerUseCase {
     private readonly generateFeedEventForFinishedTournamentUseCase: GenerateFeedEventForFinishedTournamentUseCase,
     private readonly generateTournamentAwardsUseCase: GenerateTournamentAwardsUseCase,
     private readonly generateFeedEventsForTournamentAwardsUseCase: GenerateFeedEventsForTournamentAwardsUseCase,
+    private readonly getTournamentStandingsUseCase: GetTournamentStandingsUseCase,
   ) {}
 
   async executeByUserId(
@@ -66,12 +69,13 @@ export class FinishTournamentAsOrganizerUseCase {
         'All scheduled matches must be finished or cancelled before closing the tournament',
       );
     }
-    const championTeam = await this.teamRepository.findById(input.championTeamId);
+    const championTeamId = await this.resolveChampionTeamId(tournament, input);
+    const championTeam = await this.teamRepository.findById(championTeamId);
     if (!championTeam) {
       throw new NotFoundException('Champion team not found');
     }
     await this.assertChampionIsApprovedParticipant(
-      input.championTeamId,
+      championTeamId,
       tournamentId,
     );
     const finishedAt = new Date();
@@ -99,15 +103,40 @@ export class FinishTournamentAsOrganizerUseCase {
     return mapTournamentToDetailDto(saved);
   }
 
+  private async resolveChampionTeamId(
+    tournament: NonNullable<Awaited<ReturnType<TournamentRepository['findById']>>>,
+    input: FinishTournamentAsOrganizerDto,
+  ): Promise<string> {
+    if (tournament.type === TournamentType.LEAGUE) {
+      const standings = await this.getTournamentStandingsUseCase.execute(tournament.id);
+      const leader = standings[0];
+      if (!leader) {
+        throw new BadRequestException(
+          'Cannot determine champion without standings data',
+        );
+      }
+      if (input.championTeamId && input.championTeamId !== leader.teamId) {
+        throw new BadRequestException(
+          'League champion is determined automatically from standings',
+        );
+      }
+      return leader.teamId;
+    }
+    if (!input.championTeamId) {
+      throw new BadRequestException('Champion team is required');
+    }
+    return input.championTeamId;
+  }
+
   private async loadFinishedTournamentDetail(
     tournamentId: string,
-    championTeamId: string,
+    championTeamId?: string,
   ): Promise<TournamentDetailDto> {
     const tournament = await this.tournamentRepository.findById(tournamentId);
     if (!tournament) {
       throw new NotFoundException('Tournament not found');
     }
-    if (tournament.championTeam?.id === championTeamId) {
+    if (!championTeamId || tournament.championTeam?.id === championTeamId) {
       return mapTournamentToDetailDto(tournament);
     }
     throw new BadRequestException('Tournament was already finished with a different champion');

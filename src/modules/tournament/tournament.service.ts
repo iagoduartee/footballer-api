@@ -19,8 +19,10 @@ import { SearchUpcomingTournamentsUseCase } from './use-cases/search-upcoming-to
 import { StartTournamentAsOrganizerUseCase } from './use-cases/start-tournament-as-organizer.usecase';
 import { GetTournamentAwardsUseCase } from './use-cases/get-tournament-awards.usecase';
 import { GetTournamentPlayerParticipantsUseCase } from './use-cases/get-tournament-player-participants.usecase';
+import { GetTournamentStandingsUseCase } from './use-cases/get-tournament-standings.usecase';
 import { TournamentAwardDto } from './dto/tournament-award.dto';
 import { TournamentPlayerParticipantDto } from './dto/tournament-player-participant.dto';
+import { TournamentStandingDto } from './dto/tournament-standing.dto';
 
 @Injectable()
 export class TournamentService {
@@ -29,6 +31,7 @@ export class TournamentService {
     private readonly findTournamentByIdUseCase: FindTournamentByIdUseCase,
     private readonly searchUpcomingTournamentsUseCase: SearchUpcomingTournamentsUseCase,
     private readonly getTournamentRankingsUseCase: GetTournamentRankingsUseCase,
+    private readonly getTournamentStandingsUseCase: GetTournamentStandingsUseCase,
     private readonly getTournamentHighlightsUseCase: GetTournamentHighlightsUseCase,
     private readonly listTournamentFeedItemsUseCase: ListTournamentFeedItemsUseCase,
     private readonly startTournamentAsOrganizerUseCase: StartTournamentAsOrganizerUseCase,
@@ -57,6 +60,10 @@ export class TournamentService {
 
   async getRankings(tournamentId: string): Promise<TournamentRankingsDto> {
     return this.getTournamentRankingsUseCase.execute(tournamentId);
+  }
+
+  async getStandings(tournamentId: string): Promise<TournamentStandingDto[]> {
+    return this.getTournamentStandingsUseCase.execute(tournamentId);
   }
 
   async getHighlights(tournamentId: string): Promise<TournamentHighlightsDto> {

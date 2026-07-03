@@ -41,6 +41,9 @@ export class CreateTeamUseCase {
     team.city = input.city ?? null;
     team.state = input.state ?? null;
     team.about = input.about ?? null;
+    team.primaryColor = input.primaryColor ?? null;
+    team.secondaryColor = input.secondaryColor ?? null;
+    team.accentColor = input.accentColor ?? null;
     team.coach = coachProfile;
     team.owner = coachProfile.user;
 

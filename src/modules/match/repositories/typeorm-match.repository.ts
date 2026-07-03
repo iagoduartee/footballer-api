@@ -24,6 +24,10 @@ export class TypeOrmMatchRepository implements MatchRepository {
     return getTypeOrmRepository(this.dataSource, Match, options).save(match);
   }
 
+  async createMany(matches: Match[], options?: RepositoryOptions): Promise<Match[]> {
+    return getTypeOrmRepository(this.dataSource, Match, options).save(matches);
+  }
+
   async save(match: Match, options?: RepositoryOptions): Promise<Match> {
     return getTypeOrmRepository(this.dataSource, Match, options).save(match);
   }
@@ -34,6 +38,7 @@ export class TypeOrmMatchRepository implements MatchRepository {
       relations: [
         'tournament',
         'tournament.organizer',
+        'round',
         'teamA',
         'teamA.coach',
         'teamA.coach.user',
@@ -49,6 +54,7 @@ export class TypeOrmMatchRepository implements MatchRepository {
       where: { tournament: { id: tournamentId } },
       relations: [
         'tournament',
+        'round',
         'teamA',
         'teamA.coach',
         'teamA.coach.user',
@@ -56,7 +62,10 @@ export class TypeOrmMatchRepository implements MatchRepository {
         'teamB.coach',
         'teamB.coach.user',
       ],
-      order: { matchDate: 'ASC' },
+      order: {
+        round: { roundNumber: 'ASC' },
+        matchDate: 'ASC',
+      },
     });
   }
 

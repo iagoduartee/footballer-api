@@ -5,6 +5,7 @@ import {
   Param,
   ParseEnumPipe,
   ParseUUIDPipe,
+  Patch,
   Post,
   Query,
   UseGuards,
@@ -12,6 +13,7 @@ import {
 import { CurrentUserId } from '../../common/auth/current-user-id.decorator';
 import { JwtAuthGuard } from '../../common/auth/jwt-auth.guard';
 import { CreateTeamAsCoachDto } from '../team/dto/create-team-as-coach.dto';
+import { UpdateTeamBrandingAsCoachDto } from '../team/dto/update-team-branding-as-coach.dto';
 import { TeamCreatedDto } from '../team/dto/team-created.dto';
 import { TeamDetailWithPlayersDto } from '../team/dto/team-detail-with-players.dto';
 import { TeamInvitationDetailDto } from '../team-invitation/dto/team-invitation-detail.dto';
@@ -88,6 +90,15 @@ export class CoachController {
     @CurrentUserId() userId: string,
   ): Promise<TeamDetailWithPlayersDto> {
     return this.coachService.getMyTeamByCoachUserId(userId);
+  }
+
+  @Patch('me/team/branding')
+  @UseGuards(JwtAuthGuard)
+  async updateMyTeamBranding(
+    @CurrentUserId() userId: string,
+    @Body() body: UpdateTeamBrandingAsCoachDto,
+  ): Promise<TeamDetailWithPlayersDto> {
+    return this.coachService.updateTeamBrandingAsCoachByUserId(userId, body);
   }
 
   @Get('me/team-invitations')

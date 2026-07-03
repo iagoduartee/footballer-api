@@ -8,6 +8,9 @@ export class TeamDetailDto {
   city: string | null;
   state: BrazilianState | null;
   about: string | null;
+  primaryColor: string | null;
+  secondaryColor: string | null;
+  accentColor: string | null;
   owner: PublicUserDto;
   coach: CoachProfileDetailDto;
 }

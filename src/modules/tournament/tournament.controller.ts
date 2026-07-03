@@ -20,6 +20,7 @@ import { TournamentHighlightsDto } from './dto/tournament-highlights.dto';
 import { TournamentRankingsDto } from './dto/tournament-rankings.dto';
 import { TournamentAwardDto } from './dto/tournament-award.dto';
 import { TournamentPlayerParticipantDto } from './dto/tournament-player-participant.dto';
+import { TournamentStandingDto } from './dto/tournament-standing.dto';
 import { TournamentService } from './tournament.service';
 
 @Controller('tournaments')
@@ -48,6 +49,13 @@ export class TournamentController {
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<TournamentRankingsDto> {
     return this.tournamentService.getRankings(id);
+  }
+
+  @Get(':id/standings')
+  async getStandings(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<TournamentStandingDto[]> {
+    return this.tournamentService.getStandings(id);
   }
 
   @Get(':id/awards')

@@ -1,5 +1,7 @@
 import { BrazilianState } from '../enums/brazilian-state.enum';
+import { LeagueFormat } from '../enums/league-format.enum';
 import { TournamentStatus } from '../enums/tournament-status.enum';
+import { TournamentType } from '../enums/tournament-type.enum';
 
 export class TournamentDetailDto {
   id: string;
@@ -14,6 +16,8 @@ export class TournamentDetailDto {
   organizerId: string;
   organizerName: string;
   status: TournamentStatus;
+  type: TournamentType;
+  leagueFormat: LeagueFormat;
   championTeamId: string | null;
   championTeamName: string | null;
   /** ISO 8601. */

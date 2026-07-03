@@ -23,6 +23,8 @@ import { PlayerStatsModule } from './modules/player-stats/player-stats.module';
 import { SearchModule } from './modules/search/search.module';
 import { FeedModule } from './modules/feed/feed.module';
 import { PostMatchModule } from './modules/post-match/post-match.module';
+import { MediaCardsModule } from './modules/media-cards/media-cards.module';
+import { AdminModule } from './modules/admin/admin.module';
 
 @Module({
   imports: [
@@ -63,6 +65,8 @@ import { PostMatchModule } from './modules/post-match/post-match.module';
     SearchModule,
     FeedModule,
     PostMatchModule,
+    MediaCardsModule,
+    AdminModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -3,6 +3,11 @@ import { MatchPlayerStat } from '../entities/match-player-stat.entity';
 import { TournamentHighlightPlayerRow } from '../types/tournament-highlight-player-row.type';
 import { TournamentPlayerParticipantRow } from '../types/tournament-player-participant-row.type';
 import { TournamentRankingRow } from '../types/tournament-ranking-row.type';
+import { TournamentTeamCardTotalsRow } from '../types/tournament-team-card-totals-row.type';
+import {
+  PlayerMediaCardTeamRow,
+  PlayerTeamStatsRow,
+} from '../types/player-team-stats-row.type';
 
 export abstract class MatchPlayerStatRepository {
   abstract create(
@@ -84,4 +89,14 @@ export abstract class MatchPlayerStatRepository {
     playerId: string,
     tournamentId: string,
   ): Promise<{ teamId: string; teamName: string } | null>;
+  abstract findTeamCardTotalsByTournamentId(
+    tournamentId: string,
+  ): Promise<TournamentTeamCardTotalsRow[]>;
+  abstract findMediaCardTeamsByPlayerId(
+    playerId: string,
+  ): Promise<PlayerMediaCardTeamRow[]>;
+  abstract aggregateStatsByPlayerIdAndTeamId(
+    playerId: string,
+    teamId: string,
+  ): Promise<PlayerTeamStatsRow | null>;
 }

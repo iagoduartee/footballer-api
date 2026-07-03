@@ -16,6 +16,10 @@ export class TypeOrmTeamRepository implements TeamRepository {
     return this.repository.save(team);
   }
 
+  async save(team: Team): Promise<Team> {
+    return this.repository.save(team);
+  }
+
   async findAll(): Promise<Team[]> {
     return this.repository.find({
       relations: ['owner', 'coach', 'coach.user'],
