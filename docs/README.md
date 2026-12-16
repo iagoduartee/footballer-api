@@ -24,6 +24,7 @@ Each spec uses the same shape: objective, rules, and acceptance criteria. Where 
 | `specs/shareable-cards.md` | Cards the player can export |
 | `specs/admin-panel.md` | Platform admin area |
 | `specs/mobile-and-localization.md` | Small screens and Portuguese copy |
+| `specs/health-check.md` | Public liveness route for operators and monitors |
 
 These files live in the API repository, under `docs/`.
 
