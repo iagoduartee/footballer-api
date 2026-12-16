@@ -1,31 +1,43 @@
-export const SYSTEM_RATING_BASE = 6.0;
-export const GOALS_WEIGHT = 0.7;
-export const ASSISTS_WEIGHT = 0.5;
-export const MVP_BONUS = 1.0;
-export const YELLOW_CARD_PENALTY = 0.3;
-export const RED_CARD_PENALTY = 1.5;
+import { PlayerPosition } from '../../player/enums/player-position.enum';
+import {
+  MAX_RATING_TENTHS,
+  MIN_RATING_TENTHS,
+  POSITION_RATING_WEIGHTS,
+} from '../constants/position-rating-weights';
+import { resolveRatingPosition } from './resolve-rating-position';
 
 export type ComputeSystemRatingParams = {
-  didPlay: boolean;
-  goals: number;
-  assists: number;
-  isMvp: boolean;
-  yellowCards: number;
-  redCards: number;
+  readonly didPlay: boolean;
+  readonly goals: number;
+  readonly assists: number;
+  readonly isMvp: boolean;
+  readonly yellowCards: number;
+  readonly redCards: number;
+  readonly position: PlayerPosition | null;
+  readonly goalsConceded: number | null;
 };
 
+/** Match rating from the position matrix. Null when the player did not play. */
 export function computeSystemRating(
   params: ComputeSystemRatingParams,
 ): number | null {
   if (!params.didPlay) {
     return null;
   }
-  const rawRating =
-    SYSTEM_RATING_BASE +
-    params.goals * GOALS_WEIGHT +
-    params.assists * ASSISTS_WEIGHT +
-    (params.isMvp ? MVP_BONUS : 0) -
-    params.yellowCards * YELLOW_CARD_PENALTY -
-    params.redCards * RED_CARD_PENALTY;
-  return Math.round(rawRating * 10) / 10;
+  const weights =
+    POSITION_RATING_WEIGHTS[resolveRatingPosition(params.position)];
+  const noGoalsConceded = params.goalsConceded === 0;
+  const rawTenths =
+    weights.baseTenths +
+    params.goals * weights.goalTenths +
+    params.assists * weights.assistTenths +
+    (noGoalsConceded ? weights.cleanSheetTenths : 0) +
+    (params.isMvp ? weights.mvpTenths : 0) -
+    params.yellowCards * weights.yellowTenths -
+    params.redCards * weights.redTenths;
+  const boundedTenths = Math.min(
+    MAX_RATING_TENTHS,
+    Math.max(MIN_RATING_TENTHS, rawTenths),
+  );
+  return boundedTenths / 10;
 }

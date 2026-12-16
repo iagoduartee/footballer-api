@@ -9,6 +9,7 @@ import {
 } from 'typeorm';
 import { numericColumnTransformer } from '../../../common/database/numeric-column.transformer';
 import { Match } from '../../match/entities/match.entity';
+import { PlayerPosition } from '../../player/enums/player-position.enum';
 import { PlayerProfile } from '../../player/entities/player-profile.entity';
 import { Team } from '../../team/entities/team.entity';
 
@@ -47,6 +48,10 @@ export class MatchPlayerStat {
 
   @Column({ name: 'is_mvp', type: 'boolean', default: false })
   isMvp: boolean;
+
+  /** Position used to rate this row. Null when the profile had no recognized position. */
+  @Column({ name: 'position', type: 'text', nullable: true })
+  position: PlayerPosition | null;
 
   @Column({
     name: 'system_rating',

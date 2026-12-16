@@ -247,6 +247,8 @@ A nota parte de 6,0 para as quatro funções. A mesma ação pesa mais quando fo
 | Cartão amarelo | −0,4 | −0,3 | −0,3 | −0,3 |
 | Cartão vermelho | −1,5 | −1,5 | −1,5 | −1,5 |
 
+A soma fica entre 0,0 e 10,0 depois de todos os termos. Sem esse teto, um goleiro com gol, assistência, sem sofrer gols e destaque passaria de 10. Não sofrer gols vale para quem atuou quando o placar do adversário é 0, no time A ou no time B. Posição vazia ou não reconhecida usa a coluna Ala, e a finalização segue. A nota nasce com a linha da súmula. Reenviar a mesma súmula não recalcula a nota já gravada.
+
 A média exibida no perfil e na descoberta é a média acumulada na carreira. A interface não recalcula essa média a partir de um recorte de partidas.
 
 A avaliação do técnico não substitui essa nota e não entra na mesma conta. As duas convivem no perfil: uma descreve o que a súmula registrou; a outra, a leitura de quem treina.

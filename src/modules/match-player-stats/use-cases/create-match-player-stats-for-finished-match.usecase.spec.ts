@@ -252,7 +252,8 @@ describe('CreateMatchPlayerStatsForFinishedMatchUseCase', () => {
           assists: 1,
           isMvp: true,
           didPlay: true,
-          systemRating: 8.9,
+          position: null,
+          systemRating: 9.8,
         }),
         expect.objectContaining({
           player: expect.objectContaining({ id: 'player-b-1' }),
@@ -275,6 +276,143 @@ describe('CreateMatchPlayerStatsForFinishedMatchUseCase', () => {
       ]),
       undefined,
     );
+  });
+
+  it('stores the position used for a new row and rates a pivot without a clean sheet bonus', async () => {
+    matchRepositoryMock.findById.mockResolvedValue(
+      createMatch({ teamAScore: 3, teamBScore: 0 }),
+    );
+    teamMembershipRepositoryMock.findAllByTeamId
+      .mockResolvedValueOnce([
+        createMembership('team-a-id', 'player-a-1', 'ALA_DIREITA'),
+      ])
+      .mockResolvedValueOnce([
+        createMembership('team-b-id', 'player-b-1', 'Pivô'),
+      ]);
+    matchPlayerStatRepositoryMock.findByMatchId.mockResolvedValue([]);
+    matchPlayerStatRepositoryMock.createMany.mockImplementation(
+      async (stats: MatchPlayerStat[]) => stats,
+    );
+
+    await useCase.execute('match-id', [
+      {
+        playerId: 'player-a-1',
+        didPlay: true,
+        goals: 1,
+        assists: 1,
+        yellowCards: 0,
+        redCards: 0,
+        isMvp: true,
+      },
+      {
+        playerId: 'player-b-1',
+        didPlay: true,
+        goals: 3,
+        assists: 0,
+        yellowCards: 0,
+        redCards: 0,
+        isMvp: true,
+      },
+    ]);
+
+    expect(matchPlayerStatRepositoryMock.createMany).toHaveBeenCalledWith(
+      expect.arrayContaining([
+        expect.objectContaining({
+          player: expect.objectContaining({ id: 'player-a-1' }),
+          position: 'ALA_DIREITA',
+          systemRating: 9.2,
+        }),
+        expect.objectContaining({
+          player: expect.objectContaining({ id: 'player-b-1' }),
+          position: 'PIVO',
+          systemRating: 9.4,
+        }),
+      ]),
+      undefined,
+    );
+  });
+
+  it('stores a null position snapshot when the profile position is unrecognized', async () => {
+    matchRepositoryMock.findById.mockResolvedValue(
+      createMatch({ teamAScore: 1, teamBScore: 0 }),
+    );
+    teamMembershipRepositoryMock.findAllByTeamId
+      .mockResolvedValueOnce([
+        createMembership('team-a-id', 'player-a-1', 'Meia'),
+      ])
+      .mockResolvedValueOnce([]);
+    matchPlayerStatRepositoryMock.findByMatchId.mockResolvedValue([]);
+    matchPlayerStatRepositoryMock.createMany.mockImplementation(
+      async (stats: MatchPlayerStat[]) => stats,
+    );
+
+    await useCase.execute('match-id', [
+      {
+        playerId: 'player-a-1',
+        didPlay: true,
+        goals: 1,
+        assists: 0,
+        yellowCards: 0,
+        redCards: 0,
+        isMvp: false,
+      },
+    ]);
+
+    expect(matchPlayerStatRepositoryMock.createMany).toHaveBeenCalledWith(
+      [
+        expect.objectContaining({
+          position: null,
+          systemRating: 7.4,
+        }),
+      ],
+      undefined,
+    );
+  });
+
+  it('does not recalculate rating or position when the sheet is sent again', async () => {
+    const existingStat = createStat('team-a-id', 'player-a-1');
+    existingStat.didPlay = true;
+    existingStat.goals = 2;
+    existingStat.isMvp = true;
+    existingStat.systemRating = 8.4;
+    existingStat.position = null;
+    matchRepositoryMock.findById.mockResolvedValue(
+      createMatch({ teamAScore: 4, teamBScore: 2 }),
+    );
+    teamMembershipRepositoryMock.findAllByTeamId
+      .mockResolvedValueOnce([
+        createMembership('team-a-id', 'player-a-1', 'ALA_DIREITA'),
+      ])
+      .mockResolvedValueOnce([]);
+    matchPlayerStatRepositoryMock.findByMatchId.mockResolvedValue([existingStat]);
+    matchPlayerStatRepositoryMock.saveMany.mockImplementation(
+      async (stats: MatchPlayerStat[]) => stats,
+    );
+
+    await useCase.execute('match-id', [
+      {
+        playerId: 'player-a-1',
+        didPlay: true,
+        goals: 2,
+        assists: 0,
+        yellowCards: 0,
+        redCards: 0,
+        isMvp: true,
+      },
+    ]);
+
+    expect(matchPlayerStatRepositoryMock.createMany).not.toHaveBeenCalled();
+    expect(matchPlayerStatRepositoryMock.saveMany).toHaveBeenCalledWith(
+      [
+        expect.objectContaining({
+          goals: 2,
+          systemRating: 8.4,
+          position: null,
+        }),
+      ],
+      undefined,
+    );
+    expect(updatePlayerStatsFromFinishedMatchUseCaseMock.execute).not.toHaveBeenCalled();
   });
 
   it('throws bad request when input player does not belong to match', async () => {
@@ -312,10 +450,14 @@ function createMatch(overrides: Partial<Match> = {}): Match {
   return match;
 }
 
-function createMembership(teamId: string, playerId: string): TeamMembership {
+function createMembership(
+  teamId: string,
+  playerId: string,
+  position: string | null = null,
+): TeamMembership {
   const membership = new TeamMembership();
   membership.team = { id: teamId } as Team;
-  membership.player = { id: playerId } as PlayerProfile;
+  membership.player = { id: playerId, position } as PlayerProfile;
   membership.leftAt = null;
   return membership;
 }
