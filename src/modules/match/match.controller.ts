@@ -17,6 +17,7 @@ import { FinalizeMatchAsOrganizerDto } from './dto/finalize-match-as-organizer.d
 import { MatchFinalizationContextDto } from './dto/match-finalization-context.dto';
 import { MatchDetailDto } from './dto/match-detail.dto';
 import { MatchPageDetailDto } from './dto/match-page-detail.dto';
+import { TeamMatchesDto } from './dto/team-matches.dto';
 import { UpdateMatchScheduleDto } from './dto/update-match-schedule.dto';
 import { MatchService } from './match.service';
 
@@ -74,6 +75,14 @@ export class MatchController {
     @Body() body: UpdateMatchScheduleDto,
   ): Promise<MatchDetailDto> {
     return this.matchService.updateScheduleAsOrganizer(userId, matchId, body);
+  }
+
+  @Get('by-team/:teamId')
+  @UseGuards(JwtAuthGuard)
+  async getTeamMatches(
+    @Param('teamId', ParseUUIDPipe) teamId: string,
+  ): Promise<TeamMatchesDto> {
+    return this.matchService.getTeamMatches(teamId);
   }
 
   @Get(':id/detail')

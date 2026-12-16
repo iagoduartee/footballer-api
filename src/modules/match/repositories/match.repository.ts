@@ -29,4 +29,12 @@ export abstract class MatchRepository {
   abstract countUnresolvedByTournamentId(tournamentId: string): Promise<number>;
   abstract cancelUnresolvedByTournamentId(tournamentId: string): Promise<number>;
   abstract findFinishedByCoachId(coachProfileId: string): Promise<Match[]>;
+  abstract findRecentByTeamId(
+    teamId: string,
+    limit: number,
+  ): Promise<Match[]>;
+  abstract findUpcomingByTeamId(
+    teamId: string,
+    limit: number,
+  ): Promise<Match[]>;
 }

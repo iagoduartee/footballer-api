@@ -11,6 +11,8 @@ import { FinalizeMatchAsOrganizerUseCase } from './use-cases/finalize-match-as-o
 import { FindMatchByIdUseCase } from './use-cases/find-match-by-id.usecase';
 import { GetMatchFinalizationContextAsOrganizerUseCase } from './use-cases/get-match-finalization-context-as-organizer.usecase';
 import { GetMatchPageDetailUseCase } from './use-cases/get-match-page-detail.usecase';
+import { TeamMatchesDto } from './dto/team-matches.dto';
+import { GetTeamMatchesUseCase } from './use-cases/get-team-matches.usecase';
 import { UpdateMatchScheduleAsOrganizerUseCase } from './use-cases/update-match-schedule-as-organizer.usecase';
 
 @Injectable()
@@ -23,7 +25,12 @@ export class MatchService {
     private readonly cancelMatchAsOrganizerUseCase: CancelMatchAsOrganizerUseCase,
     private readonly updateMatchScheduleAsOrganizerUseCase: UpdateMatchScheduleAsOrganizerUseCase,
     private readonly getMatchPageDetailUseCase: GetMatchPageDetailUseCase,
+    private readonly getTeamMatchesUseCase: GetTeamMatchesUseCase,
   ) {}
+
+  async getTeamMatches(teamId: string): Promise<TeamMatchesDto> {
+    return this.getTeamMatchesUseCase.execute(teamId);
+  }
 
   async getPageDetail(
     id: string,

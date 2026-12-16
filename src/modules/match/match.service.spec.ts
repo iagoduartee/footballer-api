@@ -5,7 +5,10 @@ import { CreateTournamentMatchAsOrganizerUseCase } from './use-cases/create-tour
 import { FinalizeMatchAsOrganizerUseCase } from './use-cases/finalize-match-as-organizer.usecase';
 import { FindMatchByIdUseCase } from './use-cases/find-match-by-id.usecase';
 import { GetMatchFinalizationContextAsOrganizerUseCase } from './use-cases/get-match-finalization-context-as-organizer.usecase';
+import { CancelMatchAsOrganizerUseCase } from './use-cases/cancel-match-as-organizer.usecase';
 import { GetMatchPageDetailUseCase } from './use-cases/get-match-page-detail.usecase';
+import { GetTeamMatchesUseCase } from './use-cases/get-team-matches.usecase';
+import { UpdateMatchScheduleAsOrganizerUseCase } from './use-cases/update-match-schedule-as-organizer.usecase';
 
 describe('MatchService', () => {
   let service: MatchService;
@@ -32,6 +35,18 @@ describe('MatchService', () => {
         },
         {
           provide: GetMatchPageDetailUseCase,
+          useValue: { execute: jest.fn() },
+        },
+        {
+          provide: CancelMatchAsOrganizerUseCase,
+          useValue: { executeByUserId: jest.fn() },
+        },
+        {
+          provide: UpdateMatchScheduleAsOrganizerUseCase,
+          useValue: { executeByUserId: jest.fn() },
+        },
+        {
+          provide: GetTeamMatchesUseCase,
           useValue: { execute: jest.fn() },
         },
       ],

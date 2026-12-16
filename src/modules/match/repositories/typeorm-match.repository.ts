@@ -121,6 +121,34 @@ export class TypeOrmMatchRepository implements MatchRepository {
       .getMany();
   }
 
+  async findRecentByTeamId(teamId: string, limit: number): Promise<Match[]> {
+    return this.repository
+      .createQueryBuilder('match')
+      .innerJoinAndSelect('match.tournament', 'tournament')
+      .innerJoinAndSelect('match.teamA', 'teamA')
+      .innerJoinAndSelect('match.teamB', 'teamB')
+      .where('match.status = :status', { status: MatchStatus.FINISHED })
+      .andWhere('match.team_a_score IS NOT NULL')
+      .andWhere('match.team_b_score IS NOT NULL')
+      .andWhere('(teamA.id = :teamId OR teamB.id = :teamId)', { teamId })
+      .orderBy('match.matchDate', 'DESC')
+      .take(limit)
+      .getMany();
+  }
+
+  async findUpcomingByTeamId(teamId: string, limit: number): Promise<Match[]> {
+    return this.repository
+      .createQueryBuilder('match')
+      .innerJoinAndSelect('match.tournament', 'tournament')
+      .innerJoinAndSelect('match.teamA', 'teamA')
+      .innerJoinAndSelect('match.teamB', 'teamB')
+      .where('match.status = :status', { status: MatchStatus.CREATED })
+      .andWhere('(teamA.id = :teamId OR teamB.id = :teamId)', { teamId })
+      .orderBy('match.matchDate', 'ASC', 'NULLS LAST')
+      .take(limit)
+      .getMany();
+  }
+
   async countByTournamentIds(
     tournamentIds: string[],
   ): Promise<Map<string, number>> {

@@ -20,6 +20,7 @@ import { FinalizeMatchAsOrganizerUseCase } from './use-cases/finalize-match-as-o
 import { FindMatchByIdUseCase } from './use-cases/find-match-by-id.usecase';
 import { GetMatchFinalizationContextAsOrganizerUseCase } from './use-cases/get-match-finalization-context-as-organizer.usecase';
 import { GetMatchPageDetailUseCase } from './use-cases/get-match-page-detail.usecase';
+import { GetTeamMatchesUseCase } from './use-cases/get-team-matches.usecase';
 import { UpdateMatchScheduleAsOrganizerUseCase } from './use-cases/update-match-schedule-as-organizer.usecase';
 
 @Module({
@@ -43,6 +44,7 @@ import { UpdateMatchScheduleAsOrganizerUseCase } from './use-cases/update-match-
     CreateTournamentMatchAsOrganizerUseCase,
     GetMatchFinalizationContextAsOrganizerUseCase,
     GetMatchPageDetailUseCase,
+    GetTeamMatchesUseCase,
     FinalizeMatchAsOrganizerUseCase,
     CancelMatchAsOrganizerUseCase,
     UpdateMatchScheduleAsOrganizerUseCase,
