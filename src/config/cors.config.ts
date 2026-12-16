@@ -1,6 +1,9 @@
 import type { CorsOptions } from '@nestjs/common/interfaces/external/cors-options.interface';
 
-const PRODUCTION_ORIGINS = ['https://footballer-ui.onrender.com'];
+const PRODUCTION_ORIGINS = [
+  'https://footballer-ui.onrender.com',
+  'https://footballer-ui.vercel.app',
+];
 
 function parseHostname(origin: string): string | null {
   try {
