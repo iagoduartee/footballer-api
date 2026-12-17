@@ -67,6 +67,16 @@ export class TypeOrmTeamInvitationRepository
     });
   }
 
+  async findByTeamAndPlayer(
+    teamId: string,
+    playerId: string,
+  ): Promise<TeamInvitation | null> {
+    return this.repository.findOne({
+      where: { team: { id: teamId }, player: { id: playerId } },
+      relations: ['team', 'player'],
+    });
+  }
+
   async findByTeamIdAndStatus(
     teamId: string,
     status?: TeamInvitationStatus,

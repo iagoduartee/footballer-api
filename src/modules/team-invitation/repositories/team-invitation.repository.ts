@@ -13,6 +13,10 @@ export abstract class TeamInvitationRepository {
     teamId: string,
     status?: TeamInvitationStatus,
   ): Promise<TeamInvitation[]>;
+  abstract findByTeamAndPlayer(
+    teamId: string,
+    playerId: string,
+  ): Promise<TeamInvitation | null>;
   abstract saveWithNewMembership(
     invitation: TeamInvitation,
     membership: TeamMembership,
