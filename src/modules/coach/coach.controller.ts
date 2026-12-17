@@ -23,6 +23,7 @@ import { CreateCoachProfileDto } from './dto/create-coach-profile.dto';
 import { CreateCoachTeamInvitationDto } from './dto/create-coach-team-invitation.dto';
 import { CoachHomeDto } from './dto/coach-home.dto';
 import { CoachMatchEvaluationDetailDto } from './dto/coach-match-evaluation-detail.dto';
+import { CoachMatchEvaluationListItemDto } from './dto/coach-match-evaluation-list-item.dto';
 import { CoachMeProfileDto } from './dto/coach-me-profile.dto';
 import { CoachProfileDetailDto } from './dto/coach-profile-detail.dto';
 import { CoachPublicProfileDto } from './dto/coach-public-profile.dto';
@@ -47,6 +48,14 @@ export class CoachController {
     @CurrentUserId() userId: string,
   ): Promise<CoachMeProfileDto> {
     return this.coachService.getMyCoachProfileByUserId(userId);
+  }
+
+  @Get('me/match-evaluations')
+  @UseGuards(JwtAuthGuard)
+  async listMatchEvaluations(
+    @CurrentUserId() userId: string,
+  ): Promise<CoachMatchEvaluationListItemDto[]> {
+    return this.coachService.listMatchEvaluationsByUserId(userId);
   }
 
   @Get('me/match-evaluations/:evaluationId')

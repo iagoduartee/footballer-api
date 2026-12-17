@@ -18,6 +18,7 @@ import { GetCoachHomeUseCase } from './use-cases/get-coach-home.usecase';
 import { GetMyCoachProfileUseCase } from './use-cases/get-my-coach-profile.usecase';
 import { GetPublicCoachProfileUseCase } from './use-cases/get-public-coach-profile.usecase';
 import { GetMatchEvaluationDetailAsCoachUseCase } from './use-cases/get-match-evaluation-detail-as-coach.usecase';
+import { GetMatchEvaluationsAsCoachUseCase } from './use-cases/get-match-evaluations-as-coach.usecase';
 import { GetTeamInvitationsAsCoachUseCase } from './use-cases/get-team-invitations-as-coach.usecase';
 import { SubmitMatchEvaluationAsCoachUseCase } from './use-cases/submit-match-evaluation-as-coach.usecase';
 
@@ -43,6 +44,7 @@ import { SubmitMatchEvaluationAsCoachUseCase } from './use-cases/submit-match-ev
     GetMyCoachProfileUseCase,
     GetPublicCoachProfileUseCase,
     GetMatchEvaluationDetailAsCoachUseCase,
+    GetMatchEvaluationsAsCoachUseCase,
     GetTeamInvitationsAsCoachUseCase,
     SubmitMatchEvaluationAsCoachUseCase,
   ],

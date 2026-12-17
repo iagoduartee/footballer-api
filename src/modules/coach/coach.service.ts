@@ -15,10 +15,12 @@ import { CreateCoachProfileUseCase } from './use-cases/create-coach-profile.usec
 import { CreateTeamInvitationAsCoachUseCase } from './use-cases/create-team-invitation-as-coach.usecase';
 import { FindCoachProfileByUserIdUseCase } from './use-cases/find-coach-profile-by-user-id.usecase';
 import { CoachMatchEvaluationDetailDto } from './dto/coach-match-evaluation-detail.dto';
+import { CoachMatchEvaluationListItemDto } from './dto/coach-match-evaluation-list-item.dto';
 import { GetCoachHomeUseCase } from './use-cases/get-coach-home.usecase';
 import { GetMyCoachProfileUseCase } from './use-cases/get-my-coach-profile.usecase';
 import { GetPublicCoachProfileUseCase } from './use-cases/get-public-coach-profile.usecase';
 import { GetMatchEvaluationDetailAsCoachUseCase } from './use-cases/get-match-evaluation-detail-as-coach.usecase';
+import { GetMatchEvaluationsAsCoachUseCase } from './use-cases/get-match-evaluations-as-coach.usecase';
 import { GetTeamInvitationsAsCoachUseCase } from './use-cases/get-team-invitations-as-coach.usecase';
 import { SubmitMatchEvaluationAsCoachUseCase } from './use-cases/submit-match-evaluation-as-coach.usecase';
 import { SubmitMatchEvaluationAsCoachDto } from './dto/submit-match-evaluation-as-coach.dto';
@@ -35,6 +37,7 @@ export class CoachService {
     private readonly getMyCoachProfileUseCase: GetMyCoachProfileUseCase,
     private readonly getPublicCoachProfileUseCase: GetPublicCoachProfileUseCase,
     private readonly getMatchEvaluationDetailAsCoachUseCase: GetMatchEvaluationDetailAsCoachUseCase,
+    private readonly getMatchEvaluationsAsCoachUseCase: GetMatchEvaluationsAsCoachUseCase,
     private readonly submitMatchEvaluationAsCoachUseCase: SubmitMatchEvaluationAsCoachUseCase,
     private readonly getTeamInvitationsAsCoachUseCase: GetTeamInvitationsAsCoachUseCase,
     @Inject(forwardRef(() => TeamService))
@@ -93,6 +96,13 @@ export class CoachService {
   ): Promise<CoachMatchEvaluationDetailDto> {
     const coach = await this.findCoachProfileByUserId(userId);
     return this.getMatchEvaluationDetail(coach.id, evaluationId);
+  }
+
+  async listMatchEvaluationsByUserId(
+    userId: string,
+  ): Promise<CoachMatchEvaluationListItemDto[]> {
+    const coach = await this.findCoachProfileByUserId(userId);
+    return this.getMatchEvaluationsAsCoachUseCase.execute(coach.id);
   }
 
   async submitMatchEvaluation(

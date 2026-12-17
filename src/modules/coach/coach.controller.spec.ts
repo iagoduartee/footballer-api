@@ -8,6 +8,7 @@ describe('CoachController', () => {
   let coachService: {
     getCoachHomeByUserId: jest.Mock;
     getMatchEvaluationDetailByUserId: jest.Mock;
+    listMatchEvaluationsByUserId: jest.Mock;
     submitMatchEvaluationByUserId: jest.Mock;
     createTeamAsCoachByUserId: jest.Mock;
     getMyTeamByCoachUserId: jest.Mock;
@@ -39,6 +40,7 @@ describe('CoachController', () => {
               matchEvaluations: [],
             }),
             getMatchEvaluationDetailByUserId: jest.fn(),
+            listMatchEvaluationsByUserId: jest.fn(),
             submitMatchEvaluationByUserId: jest.fn(),
             createTeamAsCoachByUserId: jest.fn(),
             getMyTeamByCoachProfileId: jest.fn(),
@@ -61,6 +63,13 @@ describe('CoachController', () => {
   it('getCoachHome uses authenticated user id and delegates to service', async () => {
     await controller.getCoachHome(userId);
     expect(coachService.getCoachHomeByUserId).toHaveBeenCalledWith(userId);
+  });
+
+  it('listMatchEvaluations uses authenticated user id and delegates to service', async () => {
+    await controller.listMatchEvaluations(userId);
+    expect(coachService.listMatchEvaluationsByUserId).toHaveBeenCalledWith(
+      userId,
+    );
   });
 
   it('getMatchEvaluationDetail uses authenticated user id and delegates to service', async () => {

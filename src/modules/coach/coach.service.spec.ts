@@ -7,6 +7,7 @@ import { GetCoachHomeUseCase } from './use-cases/get-coach-home.usecase';
 import { GetMyCoachProfileUseCase } from './use-cases/get-my-coach-profile.usecase';
 import { GetPublicCoachProfileUseCase } from './use-cases/get-public-coach-profile.usecase';
 import { GetMatchEvaluationDetailAsCoachUseCase } from './use-cases/get-match-evaluation-detail-as-coach.usecase';
+import { GetMatchEvaluationsAsCoachUseCase } from './use-cases/get-match-evaluations-as-coach.usecase';
 import { GetTeamInvitationsAsCoachUseCase } from './use-cases/get-team-invitations-as-coach.usecase';
 import { SubmitMatchEvaluationAsCoachUseCase } from './use-cases/submit-match-evaluation-as-coach.usecase';
 import { TeamService } from '../team/team.service';
@@ -55,6 +56,10 @@ describe('CoachService', () => {
         },
         {
           provide: GetMatchEvaluationDetailAsCoachUseCase,
+          useValue: { execute: jest.fn() },
+        },
+        {
+          provide: GetMatchEvaluationsAsCoachUseCase,
           useValue: { execute: jest.fn() },
         },
         {
@@ -186,5 +191,22 @@ describe('CoachService', () => {
       input,
     );
     expect(result.isSubmitted).toBe(true);
+  });
+
+  it('listMatchEvaluationsByUserId resolves coach and forwards to use case', async () => {
+    const findCoachUseCase = service['findCoachProfileByUserIdUseCase'] as {
+      execute: jest.Mock;
+    };
+    const listUseCase = service['getMatchEvaluationsAsCoachUseCase'] as {
+      execute: jest.Mock;
+    };
+    findCoachUseCase.execute.mockResolvedValue({ id: 'coach-id' });
+    listUseCase.execute.mockResolvedValue([]);
+
+    const result = await service.listMatchEvaluationsByUserId('user-id');
+
+    expect(findCoachUseCase.execute).toHaveBeenCalledWith('user-id');
+    expect(listUseCase.execute).toHaveBeenCalledWith('coach-id');
+    expect(result).toEqual([]);
   });
 });
