@@ -1,6 +1,6 @@
 # Footballer+ — development documentation
 
-Product behavior is specified in `specs/`. How to implement it is in `architecture.md`. Tables and persistence rules are in `database.md`.
+Product scope, entities, and permissions are in `arquitetura-mvp.md` (Portuguese). Feature behavior is specified in `specs/`. How to implement it is in `architecture.md`. Tables and persistence rules are in `database.md`. Specs stay inside the MVP document and do not add entities, permissions, or competition formats that it does not allow.
 
 Each spec uses the same shape: objective, rules, and acceptance criteria. Where an older write-up covered the same feature, only this file remains.
 
@@ -20,6 +20,7 @@ Each spec uses the same shape: objective, rules, and acceptance criteria. Where 
 | `specs/global-search.md` | Search across players, coaches, teams, tournaments |
 | `specs/entity-navigation.md` | Links between those entities |
 | `specs/coach-profile.md` | Public coach page |
+| `specs/coach-match-evaluations.md` | Coach list of pending and submitted match evaluations |
 | `specs/team-branding.md` | Team colors |
 | `specs/shareable-cards.md` | Cards the player can export |
 | `specs/admin-panel.md` | Platform admin area |
